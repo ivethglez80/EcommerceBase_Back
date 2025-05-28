@@ -1,0 +1,45 @@
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import cookieParser from 'cookie-parser';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
+
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.use(cookieParser());
+   const allowedOrigins = [
+    'http://localhost:3001',         
+    'https://diaespecial.vercel.app', 
+  ];
+  app.enableCors({
+     origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Origen no permitido: ${origin}`));
+      }
+    },
+    credentials: true,
+  })
+   const config = new DocumentBuilder()
+    .setTitle('DiaEspecialAPI')
+    .setDescription('Endpoints')
+    .setVersion('1.0')
+    .addCookieAuth('token') 
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('docs', app, document);
+
+  app.useGlobalPipes(
+  new ValidationPipe({
+    whitelist: true, 
+    forbidNonWhitelisted: true, 
+    transform: true, 
+  }),
+);
+
+  await app.listen(process.env.PORT ?? 3000);
+}
+bootstrap();

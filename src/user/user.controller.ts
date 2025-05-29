@@ -9,13 +9,22 @@ import {
   UseGuards,
   ParseIntPipe,
   ForbiddenException,
+  UseInterceptors,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { ApiBearerAuth, ApiTags, ApiOperation } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiTags,
+  ApiOperation,
+  ApiConsumes,
+  ApiBody,
+} from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { UploadedFile } from '@nestjs/common';
 
 @ApiTags('users')
 @ApiBearerAuth()
@@ -35,12 +44,15 @@ export class UserController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update user data (self or admin)' })
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateUserDto,
+    @UploadedFile() file: Express.Multer.File,
     @Request() req,
   ) {
-    return this.userService.update(id, dto, req.user.id, req.user.role);
+    return this.userService.update(id, dto, req.user.id, req.user.role, file);
   }
 
   @Patch(':id/role')
@@ -66,12 +78,45 @@ export class UserController {
     return this.userService.changePassword(id, dto);
   }
 
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete user (self or admin)' })
-  remove(
+  @Patch(':id/avatar')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  @ApiOperation({ summary: 'Upload or replace user avatar' })
+  updateAvatar(
     @Param('id', ParseIntPipe) id: number,
+    @UploadedFile() file: Express.Multer.File,
     @Request() req,
   ) {
+    if (req.user.role !== 'ADMIN' && req.user.id !== id) {
+      throw new ForbiddenException('You can only update your own avatar');
+    }
+    return this.userService.updateAvatar(id, file);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete user (self or admin)' })
+  remove(@Param('id', ParseIntPipe) id: number, @Request() req) {
     return this.userService.remove(id, req.user.id, req.user.role);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('subscribers')
+  @ApiOperation({ summary: 'Get all users subscribed to news (admin only)' })
+  findAllSubscribed(@Request() req) {
+    if (req.user.role !== 'ADMIN') {
+      throw new ForbiddenException();
+    }
+    return this.userService.findAllSubscribed();
   }
 }

@@ -6,12 +6,17 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 import * as bcrypt from 'bcrypt';
-
 
 @Injectable()
 export class UserService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+  private prisma: PrismaService,
+  private cloudinaryService: CloudinaryService,
+) {}
+
 
   async findAll() {
     return this.prisma.user.findMany({
@@ -27,14 +32,54 @@ export class UserService {
     });
   }
 
-  async update(id: number, dto: UpdateUserDto, requesterId: number, requesterRole: string) {
+  async update(
+    id: number,
+    dto: UpdateUserDto,
+    requesterId: number,
+    requesterRole: string,
+    file?: Express.Multer.File,
+  ) {
     if (requesterRole !== 'ADMIN' && id !== requesterId) {
       throw new ForbiddenException();
     }
-
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    let avatarImg = dto.avatarImg || user.avatarImg;
+    let avatarPublicId = user.avatarPublicId;
+    if (file) {
+      if (user.avatarPublicId) {
+        await this.cloudinaryService.deleteFile(user.avatarPublicId);
+      }
+      const { url, public_id } = await this.cloudinaryService.uploadFile(
+        file.buffer,
+        'users/avatars',
+      );
+      avatarImg = url;
+      avatarPublicId = public_id;
+    }
     return this.prisma.user.update({
       where: { id },
-      data: dto,
+      data: {
+        ...dto,
+        avatarImg,
+        avatarPublicId,
+      },
+    });
+  }
+
+  async updateAvatar(id: number, file: Express.Multer.File) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    if (user.avatarImg?.includes('cloudinary.com')) {
+      await this.cloudinary.deleteFileByUrl(user.avatarImg);
+    }
+    const { url } = await this.cloudinary.uploadFile(
+      file.buffer,
+      'users/avatar',
+    );
+    return this.prisma.user.update({
+      where: { id },
+      data: { avatarImg: url },
     });
   }
 
@@ -58,16 +103,32 @@ export class UserService {
   }
 
   async changePassword(userId: number, dto: ChangePasswordDto) {
-  const user = await this.prisma.user.findUnique({ where: { id: userId } });
-  if (!user) throw new NotFoundException('User not found');
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
 
-  const passwordMatch = await bcrypt.compare(dto.currentPassword, user.password);
-  if (!passwordMatch) throw new ForbiddenException('Incorrect current password');
+    const passwordMatch = await bcrypt.compare(
+      dto.currentPassword,
+      user.password,
+    );
+    if (!passwordMatch)
+      throw new ForbiddenException('Incorrect current password');
 
-  const hashed = await bcrypt.hash(dto.newPassword, 10);
-  return this.prisma.user.update({
-    where: { id: userId },
-    data: { password: hashed },
-  });
-}
+    const hashed = await bcrypt.hash(dto.newPassword, 10);
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { password: hashed },
+    });
+  }
+
+  async findAllSubscribed() {
+    return this.prisma.user.findMany({
+      where: { receiveNews: true },
+      select: {
+        id: true,
+        name: true,
+        lastname: true,
+        email: true,
+      },
+    });
+  }
 }

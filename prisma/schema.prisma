@@ -19,8 +19,10 @@ model User {
   lastname   String
   email      String    @unique
   password   String
-  role       Role      @default(CUSTOMER)
+  role       Role      @default(USER)
   avatarImg  String?
+  avatarPublicId String?
+  receiveNews Boolean   @default(true)
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
   lastLogin  DateTime?
@@ -29,12 +31,12 @@ model User {
   carts      Cart[]
   payments   Payment[]
   refunds    Refund[]
-  subscriptions Subscription[]
 }
 
 enum Role {
   ADMIN
   CUSTOMER
+  USER
 }
 
 model Profile {
@@ -61,11 +63,11 @@ model Product {
   id               Int             @id @default(autoincrement())
   name             String
   description      String
-  format           ProductFormat
+  digital          Boolean         @default(false)
   price            Float
   active           Boolean         @default(true)
   urlPreview       String?
-
+  stock            Int?       
   productImages    ProductImage[]
   carts            CartProduct[]
   refunds          Refund[]
@@ -80,14 +82,11 @@ model Product {
 model ProductImage {
   id        Int     @id @default(autoincrement())
   url       String
+  publicId  String
   productId Int
   product   Product @relation(fields: [productId], references: [id])
 }
 
-enum ProductFormat {
-  PHYSICAL
-  DIGITAL
-}
 
 model ProductCategory {
   id    Int     @id @default(autoincrement())
@@ -100,7 +99,7 @@ model Cart {
   userId    Int
   user      User          @relation(fields: [userId], references: [id])
   createdAt DateTime      @default(now())
-  status    CartStatus    @default(PENDING)
+  status    Boolean       @default(false)
   total     Float         @default(0)
   items     CartProduct[]
   payments  Payment[]
@@ -108,11 +107,6 @@ model Cart {
   delivery  Delivery?
 }
 
-enum CartStatus {
-  PENDING
-  PAID
-  CANCELLED
-}
 
 model CartProduct {
   id        Int      @id @default(autoincrement())
@@ -123,6 +117,12 @@ model CartProduct {
   product   Product  @relation(fields: [productId], references: [id])
 }
 
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
 model Payment {
   id           Int               @id @default(autoincrement())
   cartId       Int
@@ -130,6 +130,7 @@ model Payment {
   userId       Int
   user         User              @relation(fields: [userId], references: [id])
   amount       Float
+  status       PaymentStatus     @default(PENDING)
   createdAt    DateTime          @default(now())
   couponId     Int?
   coupon       Coupon?           @relation(fields: [couponId], references: [id])
@@ -208,11 +209,4 @@ enum DeliveryStatus {
   REJECTED
 }
 
-model Subscription {
-  id        Int     @id @default(autoincrement())
-  userId    Int
-  user      User    @relation(fields: [userId], references: [id])
-  email     String?
-  whatsapp  String?
-  createdAt DateTime @default(now())
-}
+

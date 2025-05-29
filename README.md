@@ -15,3 +15,19 @@ npx prisma migrate dev --name init
 
 # revisar la db
 npx prisma studio
+
+
+# mailchimp:
+A. Crear una cuenta en Mailchimp gratuita
+Configurás una lista ("Audience").
+Obtenés la API Key y el Audience ID (también llamado list_id).
+
+Se encuentran en:
+API key: ⚙️ Account → Extras → API Keys
+Audience ID: Audience → Settings → Audience name and defaults
+---------------
+
+# cloudinary
+obtener credenciales
+-----------------
+

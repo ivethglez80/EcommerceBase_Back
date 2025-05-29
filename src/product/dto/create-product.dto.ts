@@ -1,0 +1,45 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+
+export class CreateProductDto {
+  @ApiProperty()
+  @IsString()
+  name: string;
+
+  @ApiProperty()
+  @IsString()
+  description: string;
+
+  @ApiProperty()
+  @IsBoolean()
+  digital: boolean;
+
+  @ApiProperty()
+  @IsNumber()
+  price: number;
+
+  @ApiProperty()
+  @IsNumber()
+  height: number;
+
+  @ApiProperty()
+  @IsNumber()
+  width: number;
+
+  @ApiProperty()
+  @IsNumber()
+  depth: number;
+
+  @ApiProperty()
+  @IsNumber()
+  productWeight: number;
+
+  @ApiProperty()
+  @IsNumber()
+  categoryId: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  urlPreview?: string;
+}

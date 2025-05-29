@@ -30,10 +30,13 @@ export class AuthService {
         name: dto.name,
         lastname: dto.lastname,
         email: dto.email,
-        password: hashedPassword,
+        password: hashedPassword,        
       },
     });
-    const token = await this.jwt.signAsync({ sub: user.id });
+    const token = await this.jwt.signAsync({
+      sub: user.id,
+      role: user.role,
+    });
     return {
       token,
       user: this.excludePassword(user),
@@ -52,10 +55,14 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
     await this.prisma.user.update({
-  where: { id: user.id },
-  data: { lastLogin: new Date() },
-});
-    const token = await this.jwt.signAsync({ sub: user.id });
+      where: { id: user.id },
+      data: { lastLogin: new Date() },
+    });
+    const token = await this.jwt.signAsync({
+      sub: user.id,
+      role: user.role,
+    });
+
     return {
       token,
       user: {
@@ -94,12 +101,12 @@ export class AuthService {
       where: { email: user.email },
     });
     if (existingUser) {
-  await this.prisma.user.update({
-    where: { id: existingUser.id },
-    data: { lastLogin: new Date() },
-  });
-  return existingUser;
-}
+      await this.prisma.user.update({
+        where: { id: existingUser.id },
+        data: { lastLogin: new Date() },
+      });
+      return existingUser;
+    }
     return this.prisma.user.create({
       data: {
         email: user.email,

@@ -19,6 +19,7 @@ model User {
   lastname   String
   email      String    @unique
   password   String
+  role       Role      @default(CUSTOMER)
   avatarImg  String?
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
@@ -29,6 +30,11 @@ model User {
   payments   Payment[]
   refunds    Refund[]
   subscriptions Subscription[]
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
 }
 
 model Profile {
@@ -59,7 +65,7 @@ model Product {
   price            Float
   active           Boolean         @default(true)
   urlPreview       String?
-  // Changed images to relation table to support MySQL
+
   productImages    ProductImage[]
   carts            CartProduct[]
   refunds          Refund[]
@@ -137,7 +143,7 @@ model PaymentPart {
   method        String
   amount        Float
   transactionId String?
-  proofUrl      String? // Cloudinary URL of image or PDF
+  proofUrl      String? 
 }
 
 model Coupon {

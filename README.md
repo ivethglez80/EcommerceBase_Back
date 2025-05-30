@@ -31,3 +31,6 @@ Audience ID: Audience → Settings → Audience name and defaults
 obtener credenciales
 -----------------
 
+
+# api docs
+http://localhost:3000/api/docs

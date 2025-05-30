@@ -3,28 +3,47 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaService } from './prisma/prisma.service';
 import { PrismaModule } from './prisma/prisma.module';
-import { ProfileModule } from './profile/profile.module';
-import { UserModule } from './user/user.module';
-import { PublicSubscriptionModule } from './public-subscription/public-subscription.module';
-import { CloudinaryModule } from './cloudinary/cloudinary.module';
-import { ProductModule } from './product/product.module';
-import { ProductImageModule } from './product-image/product-image.module';
+
+import { AuthModule } from './auth/auth.module';
 import { CartModule } from './cart/cart.module';
+import { CloudinaryModule } from './cloudinary/cloudinary.module';
+import { CouponModule } from './coupon/coupon.module';
+import { DeliveryModule } from './Delivery/delivery.module';
+import { DeliveryImageModule } from './deliveryImage/delivery-image.module';
 import { PaymentModule } from './payment/payment.module';
 import { PaymentPartModule } from './payment-part/payment-part.module';
+import { ProductModule } from './product/product.module';
+import { RefundModule } from './product_refund/refund.module';
+import { ProductCategoryModule } from './product-category/product-category.module';
+import { ProductImageModule } from './product-image/product-image.module';
+import { ProfileModule } from './profile/profile.module';
+import { PublicSubscriptionModule } from './public-subscription/public-subscription.module';
+import { UserModule } from './user/user.module';
+
+
+
+
 
 @Module({
   imports: [
     PrismaModule,
-    ProfileModule,
-    UserModule,
-    PublicSubscriptionModule,
-    CloudinaryModule,
-    ProductModule,
-    ProductImageModule,
+
+    AuthModule,
     CartModule,
+    CloudinaryModule,
+    CouponModule,
+    DeliveryModule,
+    DeliveryImageModule,
     PaymentModule,
     PaymentPartModule,
+    ProductModule,
+    RefundModule,
+    ProductCategoryModule,
+    ProductImageModule,
+    ProfileModule,
+    PublicSubscriptionModule,
+    UserModule,
+
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

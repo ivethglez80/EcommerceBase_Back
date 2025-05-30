@@ -1,0 +1,38 @@
+import { IsEnum, IsInt, IsOptional, IsString, IsDateString } from 'class-validator';
+import { DeliveryMethod, DeliveryStatus } from '@prisma/client';
+
+export class CreateDeliveryDto {
+  @IsInt()
+  cartId: number;
+
+  @IsEnum(DeliveryMethod)
+  method: DeliveryMethod;
+
+  @IsOptional()
+  @IsString()
+  personName?: string;
+
+  @IsOptional()
+  @IsString()
+  personPhone?: string;
+
+  @IsOptional()
+  @IsString()
+  appName?: string;
+
+  @IsOptional()
+  @IsString()
+  trackingNumber?: string;
+
+  @IsOptional()
+  @IsDateString()
+  sentDate?: string;
+
+  @IsOptional()
+  @IsDateString()
+  receivedDate?: string;
+
+  @IsOptional()
+  @IsEnum(DeliveryStatus)
+  deliveryStatus?: DeliveryStatus;
+}

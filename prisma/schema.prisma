@@ -181,7 +181,7 @@ model Delivery {
   sentDate         DateTime?
   receivedDate     DateTime?
   deliveryStatus   DeliveryStatus?
-  // Changed confirmationImgs to separate relation model
+
   confirmationImgs DeliveryImage[]
 }
 

@@ -1,0 +1,57 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  ParseIntPipe,
+} from '@nestjs/common';
+import { DeliveryService } from './delivery.service';
+import { CreateDeliveryDto } from './dto/create-delivery.dto';
+import { UpdateDeliveryDto } from './dto/update-delivery.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/roles.decorator';
+import { Role } from '@prisma/client';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+
+@ApiTags('delivery')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Controller('delivery')
+export class DeliveryController {
+  constructor(private readonly deliveryService: DeliveryService) {}
+
+  @Post()
+  @Roles(Role.ADMIN)
+  create(@Body() dto: CreateDeliveryDto) {
+    return this.deliveryService.create(dto);
+  }
+
+  @Get()
+  @Roles(Role.ADMIN)
+  findAll() {
+    return this.deliveryService.findAll();
+  }
+
+  @Get(':id')
+  @Roles(Role.ADMIN, Role.CUSTOMER)
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.deliveryService.findOne(id);
+  }
+
+  @Patch(':id')
+  @Roles(Role.ADMIN)
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateDeliveryDto) {
+    return this.deliveryService.update(id, dto);
+  }
+
+  @Delete(':id')
+  @Roles(Role.ADMIN)
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.deliveryService.remove(id);
+  }
+}

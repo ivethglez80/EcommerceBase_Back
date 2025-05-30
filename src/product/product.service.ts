@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   NotFoundException,
@@ -18,10 +17,17 @@ export class ProductService {
     private cloudinaryService: CloudinaryService,
   ) {}
 
-  async create(dto: CreateProductDto, file?: Express.Multer.File): Promise<Product> {
+  async create(
+    dto: CreateProductDto,
+    file?: Express.Multer.File,
+  ): Promise<Product> {
     let previewUrl: string | undefined = undefined;
     if (file) {
-      previewUrl = await this.cloudinaryService.uploadFile(file.buffer, 'products');
+      const uploadResult = await this.cloudinaryService.uploadFile(
+        file.buffer,
+        'products',
+      );
+      previewUrl = uploadResult.url;
     }
     const product = await this.prisma.product.create({
       data: {
@@ -55,14 +61,22 @@ export class ProductService {
     return product;
   }
 
-  async update(id: number, dto: UpdateProductDto, file?: Express.Multer.File): Promise<Product> {
+  async update(
+    id: number,
+    dto: UpdateProductDto,
+    file?: Express.Multer.File,
+  ): Promise<Product> {
     const existing = await this.prisma.product.findUnique({ where: { id } });
     if (!existing) {
       throw new NotFoundException('Product not found');
     }
     let updatedPreviewUrl = existing.urlPreview;
     if (file) {
-      updatedPreviewUrl = await this.cloudinaryService.uploadFile(file.buffer, 'products');
+      const uploadResult = await this.cloudinaryService.uploadFile(
+        file.buffer,
+        'products',
+      );
+      updatedPreviewUrl = uploadResult.url;
     }
     return this.prisma.product.update({
       where: { id },
@@ -73,11 +87,21 @@ export class ProductService {
     });
   }
 
-  async remove(id: number): Promise<void> {
-    const existing = await this.prisma.product.findUnique({ where: { id } });
-    if (!existing) {
-      throw new NotFoundException('Product not found');
-    }
-    await this.prisma.product.delete({ where: { id } });
+async remove(id: number): Promise<void> {
+  const existing = await this.prisma.product.findUnique({
+    where: { id },
+    include: { productImages: true },
+  });
+  if (!existing) {
+    throw new NotFoundException('Product not found');
   }
+  for (const image of existing.productImages) {
+    await this.cloudinaryService.deleteFile(image.publicId);
+  }
+  await this.prisma.productImage.deleteMany({
+    where: { productId: id },
+  });
+  await this.prisma.product.delete({ where: { id } });
+}
+
 }

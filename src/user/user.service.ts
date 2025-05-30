@@ -71,9 +71,9 @@ export class UserService {
     const user = await this.prisma.user.findUnique({ where: { id } });
     if (!user) throw new NotFoundException('User not found');
     if (user.avatarImg?.includes('cloudinary.com')) {
-      await this.cloudinary.deleteFileByUrl(user.avatarImg);
+      await this.cloudinaryService.deleteFile(user.avatarImg);
     }
-    const { url } = await this.cloudinary.uploadFile(
+    const { url } = await this.cloudinaryService.uploadFile(
       file.buffer,
       'users/avatar',
     );

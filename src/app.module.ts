@@ -19,6 +19,7 @@ import { ProductImageModule } from './product-image/product-image.module';
 import { ProfileModule } from './profile/profile.module';
 import { PublicSubscriptionModule } from './public-subscription/public-subscription.module';
 import { UserModule } from './user/user.module';
+import { AddressModule } from './userAddress/address.module';
 
 
 
@@ -43,7 +44,7 @@ import { UserModule } from './user/user.module';
     ProfileModule,
     PublicSubscriptionModule,
     UserModule,
-
+    AddressModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

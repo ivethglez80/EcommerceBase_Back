@@ -4,9 +4,9 @@ import axios from 'axios';
 
 @Injectable()
 export class MailchimpService {
-  private readonly apiKey = process.env.MAILCHIMP_API_KEY;
-  private readonly serverPrefix = process.env.MAILCHIMP_PREFIX; // ej: 'us21'
-  private readonly audienceId = process.env.MAILCHIMP_AUDIENCE_ID;
+  private readonly apiKey = process.env.MAILCHIMP_API_KEY ?? (() => { throw new Error('MAILCHIMP_API_KEY is not defined'); })();
+  private readonly serverPrefix = process.env.MAILCHIMP_PREFIX ?? (() => { throw new Error('MAILCHIMP_PREFIX is not defined'); })();
+private readonly audienceId = process.env.MAILCHIMP_AUDIENCE_ID ?? (() => { throw new Error('MAILCHIMP_AUDIENCE_ID is not defined'); })();
   private readonly logger = new Logger(MailchimpService.name);
 
   async subscribe(email: string, name?: string, lastname?: string) {

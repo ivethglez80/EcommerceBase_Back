@@ -43,7 +43,7 @@ export class PaymentService {
   }
 
   async update(id: number, dto: UpdatePaymentDto) {
-    await this.findOne(id); // Validate existence
+    await this.findOne(id); 
     return this.prisma.payment.update({
       where: { id },
       data: dto,
@@ -51,7 +51,7 @@ export class PaymentService {
   }
 
   async remove(id: number) {
-    await this.findOne(id); // Validate existence
+    await this.findOne(id); 
     return this.prisma.payment.delete({ where: { id } });
   }
 }

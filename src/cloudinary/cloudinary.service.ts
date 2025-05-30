@@ -20,8 +20,12 @@ export class CloudinaryService {
     const uploadStream = cloudinary.uploader.upload_stream(
       { folder },
       (error, result) => {
-        if (error) return reject(error);
-        resolve({ url: result.secure_url, public_id: result.public_id });
+        if (error || !result) return reject(error || new Error('No result returned from Cloudinary'));
+
+        resolve({
+          url: result.secure_url,
+          public_id: result.public_id,
+        });
       },
     );
     const readable = new Readable();
@@ -30,6 +34,7 @@ export class CloudinaryService {
     readable.pipe(uploadStream);
   });
 }
+
 
 async deleteFile(publicId: string): Promise<void> {
   await cloudinary.uploader.destroy(publicId);

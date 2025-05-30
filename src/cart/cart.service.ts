@@ -15,7 +15,7 @@ export class CartService {
     const existing = await this.prisma.cart.findFirst({
       where: {
         userId,
-        status: false, 
+        status: 'PENDING', 
       },
       include: {
         items: { include: { product: true } },
@@ -91,7 +91,7 @@ export class CartService {
     return this.prisma.cart.findFirst({
       where: {
         userId,
-        status: false,
+        status: 'PENDING',
       },
       include: {
         items: { include: { product: true } },

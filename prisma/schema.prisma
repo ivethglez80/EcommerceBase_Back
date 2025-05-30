@@ -99,12 +99,20 @@ model Cart {
   userId    Int
   user      User          @relation(fields: [userId], references: [id])
   createdAt DateTime      @default(now())
-  status    Boolean       @default(false)
+  status    CartStatus    @default(PENDING)
   total     Float         @default(0)
   items     CartProduct[]
   payments  Payment[]
   refunds   Refund[]
   delivery  Delivery?
+}
+
+enum CartStatus {
+  PENDING     
+  PAID        
+  PARTIALLY_REFUNDED  
+  REFUNDED    
+  CANCELLED   
 }
 
 

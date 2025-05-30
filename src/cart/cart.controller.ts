@@ -15,10 +15,14 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiBearerAuth, ApiOperation, ApiTags, ApiBody } from '@nestjs/swagger';
 import { AddToCartDto } from './dto/add-to-cart.dto';
 import { UpdateCartQtyDto } from './dto/update-cart-qty.dto';
+import { ApplyCouponDto } from './dto/apply-coupon.dto';
+import { Roles } from 'src/auth/roles.decorator';
+import { Role } from '@prisma/client';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
 
 @ApiTags('cart')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('cart')
 export class CartController {
   constructor(private readonly cartService: CartService) {}
@@ -57,5 +61,11 @@ export class CartController {
       dto.productId,
       dto.quantity,
     );
+  }
+
+  @Patch('apply-coupon')
+  @Roles(Role.ADMIN, Role.CUSTOMER)
+  applyCoupon(@Body() dto: ApplyCouponDto, @Request() req) {
+    return this.cartService.applyCouponToCart(req.user.id, dto.code);
   }
 }

@@ -21,8 +21,7 @@ export class PaymentService {
       data: {
         cartId: dto.cartId,
         userId,
-        amount: dto.amount,
-        couponId: dto.couponId,
+        amount: dto.amount,        
       },
     });
 
@@ -31,14 +30,14 @@ export class PaymentService {
 
   findAll() {
     return this.prisma.payment.findMany({
-      include: { paymentParts: true, coupon: true, cart: true },
+      include: { paymentParts: true, cart: true },
     });
   }
 
   findOne(id: number) {
     return this.prisma.payment.findUnique({
       where: { id },
-      include: { paymentParts: true, coupon: true, cart: true },
+      include: { paymentParts: true, cart: true },
     });
   }
 

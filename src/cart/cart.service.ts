@@ -72,20 +72,37 @@ export class CartService {
 }
 
 
-  async recalculateTotal(cartId: number) {
-    const items = await this.prisma.cartProduct.findMany({
-      where: { cartId },
-      include: { product: true },
-    });
-    const total = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-    return this.prisma.cart.update({
-      where: { id: cartId },
-      data: { total },
-      include: {
-        items: { include: { product: true } },
-      },
-    });
+ async recalculateTotal(cartId: number) {
+  const cart = await this.prisma.cart.findUnique({
+    where: { id: cartId },
+    include: {
+      items: { include: { product: true } },
+      coupon: true, // incluir el cupón si está aplicado
+    },
+  });
+  if (!cart) throw new NotFoundException('Cart not found');
+  const subtotal = cart.items.reduce(
+    (acc, item) => acc + item.product.price * item.quantity,
+    0,
+  );
+  let discount = 0;
+  if (cart.coupon && cart.coupon.active) {
+    if (cart.coupon.percent) {
+      discount = (subtotal * cart.coupon.percent) / 100;
+    } else if (cart.coupon.amount) {
+      discount = cart.coupon.amount;
+    }
   }
+  const total = Math.max(0, subtotal - discount); 
+  return this.prisma.cart.update({
+    where: { id: cartId },
+    data: { total },
+    include: {
+      items: { include: { product: true } },
+    },
+  });
+}
+
 
   async getCartByUser(userId: number) {
     return this.prisma.cart.findFirst({
@@ -134,5 +151,22 @@ export class CartService {
 
   return this.recalculateTotal(cart.id);
 }
+
+async applyCouponToCart(userId: number, code: string) {
+  const cart = await this.getCartByUser(userId);
+  if (!cart) throw new NotFoundException('No pending cart found');
+  const coupon = await this.prisma.coupon.findUnique({
+    where: { code },
+  });
+  if (!coupon || !coupon.active) {
+    throw new NotFoundException('Invalid or inactive coupon');
+  }
+  await this.prisma.cart.update({
+    where: { id: cart.id },
+    data: { couponId: coupon.id },
+  });
+  return this.recalculateTotal(cart.id);
+}
+
 
 }

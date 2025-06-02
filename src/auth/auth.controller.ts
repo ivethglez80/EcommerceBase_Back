@@ -63,13 +63,11 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const { token, user } = await this.authService.login(dto);
-
     res.cookie('token', token, {
       httpOnly: true,
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
     });
-
     return {
       message: 'Login successful',
       user,

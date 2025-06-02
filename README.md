@@ -33,4 +33,4 @@ obtener credenciales
 
 
 # api docs
-http://localhost:3000/api/docs
+http://localhost:3001/api/docs

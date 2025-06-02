@@ -9,7 +9,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.use(cookieParser());
    const allowedOrigins = [
-    'http://localhost:3001',         
+    'http://localhost:3000',         
     'https://diaespecial.vercel.app', 
   ];
   app.enableCors({
@@ -40,6 +40,6 @@ async function bootstrap() {
   }),
 );
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3001);
 }
 bootstrap();

@@ -29,6 +29,7 @@ model User {
   profile    Profile?
   addresses  Address[]
   carts      Cart[]
+  favorites  Favorite[]
   payments   Payment[]
   refunds    Refund[]
 }
@@ -70,6 +71,7 @@ model Product {
   stock            Int?       
   productImages    ProductImage[]
   carts            CartProduct[]
+  favoritedBy      Favorite[]
   refunds          Refund[]
   height           Float
   width            Float
@@ -218,3 +220,14 @@ enum DeliveryStatus {
 }
 
 
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@unique([userId, productId]) // evita duplicados
+}

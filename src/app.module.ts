@@ -20,7 +20,7 @@ import { ProfileModule } from './profile/profile.module';
 import { PublicSubscriptionModule } from './public-subscription/public-subscription.module';
 import { UserModule } from './user/user.module';
 import { AddressModule } from './userAddress/address.module';
-
+import { FavoriteModule } from './favorite/favorite.module';
 
 
 
@@ -45,6 +45,7 @@ import { AddressModule } from './userAddress/address.module';
     PublicSubscriptionModule,
     UserModule,
     AddressModule,
+    FavoriteModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

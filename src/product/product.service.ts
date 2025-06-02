@@ -104,4 +104,20 @@ async remove(id: number): Promise<void> {
   await this.prisma.product.delete({ where: { id } });
 }
 
+
+async getAllProductsWithFavoriteFlag(userId: number) {
+  const [products, favorites] = await Promise.all([
+    this.prisma.product.findMany(),
+    this.prisma.favorite.findMany({ where: { userId } }),
+  ]);
+
+  const favoriteIds = new Set(favorites.map(f => f.productId));
+
+  return products.map(product => ({
+    ...product,
+    isFavorite: favoriteIds.has(product.id),
+  }));
+}
+
+
 }

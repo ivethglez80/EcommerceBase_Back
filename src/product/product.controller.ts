@@ -85,4 +85,10 @@ export class ProductController {
     }
     return this.productService.remove(id);
   }
+
+   @Get('with-favorites')
+  async getProductsWithFavoriteFlag(@Request() req) {
+    const userId = req.user.id;
+    return this.productService.getAllProductsWithFavoriteFlag(userId);
+  }
 }

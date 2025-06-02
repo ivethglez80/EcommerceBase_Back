@@ -25,7 +25,7 @@ export class AuthController {
   constructor(
     private authService: AuthService,
     private jwtService: JwtService,
-) {}
+  ) {}
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
@@ -103,12 +103,17 @@ export class AuthController {
   ) {
     const user = req.user;
     const dbUser = await this.authService.googleLogin(user);
-    const token = await this.jwtService.signAsync({ sub: dbUser.id });
+    const token = await this.jwtService.signAsync({
+      sub: dbUser.id,
+      role: dbUser.role,
+    });
     res.cookie('token', token, {
       httpOnly: true,
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
     });
-    return res.redirect('/dashboard');
+    const redirectTo =
+      dbUser.role === 'ADMIN' ? '/admin/dashboard' : '/dashboard';
+    return res.redirect(redirectTo);
   }
 }

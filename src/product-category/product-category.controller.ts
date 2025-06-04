@@ -16,13 +16,13 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
 @ApiTags('product-categories')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 @Controller('product-categories')
 export class ProductCategoryController {
   constructor(private readonly categoryService: ProductCategoryService) {}
 
   @Post()
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Create a new product category (admin only)' })
   create(@Body() dto: CreateProductCategoryDto, @Request() req) {
     if (req.user.role !== 'ADMIN') {
@@ -44,6 +44,8 @@ export class ProductCategoryController {
   }
 
   @Delete(':id')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Delete a product category (admin only)' })
   remove(@Param('id', ParseIntPipe) id: number, @Request() req) {
     if (req.user.role !== 'ADMIN') {

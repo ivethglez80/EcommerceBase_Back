@@ -42,4 +42,9 @@ export class CreateProductDto {
   @IsOptional()
   @IsString()
   urlPreview?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsNumber()
+  stock?: number;
 }

@@ -23,7 +23,8 @@ export class PublicSubscriptionService {
         email: dto.email,
         name: dto.name || '',
         lastname: dto.lastname || '',
-        password: '', // no login
+        password: '', 
+        role: "USER",
         receiveNews: true,
       },
     });

@@ -28,26 +28,24 @@ import {
 import { Express } from 'express';
 
 @ApiTags('products')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 @Controller('products')
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
-  @Post()
-  @ApiOperation({ summary: 'Create a new product (admin only)' })
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('file'))
-  create(
-    @Body() dto: CreateProductDto,
-    @UploadedFile() file: Express.Multer.File,
-    @Request() req,
-  ) {
-    if (req.user.role !== 'ADMIN') {
-      throw new ForbiddenException('Only admins can create products');
-    }
-    return this.productService.create(dto, file);
+@Post()
+@ApiOperation({ summary: 'Create a new product (admin only)' })
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+create(
+  @Body() dto: CreateProductDto,
+  @Request() req,
+) {
+  if (req.user.role !== 'ADMIN') {
+    throw new ForbiddenException('Only admins can create products');
   }
+  return this.productService.create(dto);
+}
+
 
   @Get()
   @ApiOperation({ summary: 'Get all products (public)' })
@@ -63,6 +61,8 @@ export class ProductController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a product (admin only)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FileInterceptor('file'))
   update(
@@ -79,6 +79,8 @@ export class ProductController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a product (admin only)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   remove(@Param('id', ParseIntPipe) id: number, @Request() req) {
     if (req.user.role !== 'ADMIN') {
       throw new ForbiddenException('Only admins can delete products');

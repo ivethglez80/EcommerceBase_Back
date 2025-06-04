@@ -17,26 +17,25 @@ export class ProductService {
     private cloudinaryService: CloudinaryService,
   ) {}
 
-  async create(
-    dto: CreateProductDto,
-    file?: Express.Multer.File,
-  ): Promise<Product> {
-    let previewUrl: string | undefined = undefined;
-    if (file) {
-      const uploadResult = await this.cloudinaryService.uploadFile(
-        file.buffer,
-        'products',
-      );
-      previewUrl = uploadResult.url;
-    }
-    const product = await this.prisma.product.create({
-      data: {
-        ...dto,
-        urlPreview: previewUrl,
-      },
-    });
-    return product;
-  }
+  async create(dto: CreateProductDto): Promise<Product> {
+  const product = await this.prisma.product.create({
+    data: {
+      name: dto.name,
+      description: dto.description,
+      digital: dto.digital,
+      price: dto.price,
+      height: dto.height,
+      width: dto.width,
+      depth: dto.depth,
+      productWeight: dto.productWeight,
+      categoryId: dto.categoryId,
+      urlPreview: dto.urlPreview || null,
+      stock: dto.stock ?? null,
+    },
+  });
+  return product;
+}
+
 
   async findAll(): Promise<Product[]> {
     return this.prisma.product.findMany({

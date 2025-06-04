@@ -12,6 +12,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Module({
   imports: [
+    PassportModule,
     PrismaModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'secret',

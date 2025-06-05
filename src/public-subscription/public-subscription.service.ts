@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { PublicSubscribeDto } from './dto/public-subscribe.dto';
+import { ForbiddenException } from '@nestjs/common';
+
 
 @Injectable()
 export class PublicSubscriptionService {
@@ -29,4 +31,18 @@ export class PublicSubscriptionService {
       },
     });
   }
+
+
+  async unsubscribe(id: number, requesterId: number, requesterRole: string) {
+  if (requesterRole !== 'ADMIN' && id !== requesterId) {
+    throw new ForbiddenException('No tenés permisos para desuscribirte');
+  }
+
+  return this.prisma.user.update({
+    where: { id },
+    data: { receiveNews: false },
+  });
+}
+
+
 }

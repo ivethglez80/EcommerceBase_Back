@@ -27,14 +27,14 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { UploadedFile } from '@nestjs/common';
 
 @ApiTags('users')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all users (admin only)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   findAll(@Request() req) {
     if (req.user.role !== 'ADMIN') {
       throw new ForbiddenException('Only admins can access all users');
@@ -44,6 +44,8 @@ export class UserController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update user data (self or admin)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   update(
@@ -57,6 +59,8 @@ export class UserController {
 
   @Patch(':id/role')
   @ApiOperation({ summary: 'Update user role (admin only)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   updateRole(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateUserRoleDto,
@@ -105,7 +109,9 @@ export class UserController {
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Delete user (self or admin)' })
+  @ApiOperation({ summary: 'Delete user (admin)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   remove(@Param('id', ParseIntPipe) id: number, @Request() req) {
     return this.userService.remove(id, req.user.id, req.user.role);
   }
@@ -118,5 +124,16 @@ export class UserController {
       throw new ForbiddenException();
     }
     return this.userService.findAllSubscribed();
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get a single user with related data (admin only)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  getOne(@Param('id', ParseIntPipe) id: number, @Request() req) {
+    if (req.user.role !== 'ADMIN') {
+      throw new ForbiddenException('Only admins can access this data');
+    }
+    return this.userService.findOne(id);
   }
 }

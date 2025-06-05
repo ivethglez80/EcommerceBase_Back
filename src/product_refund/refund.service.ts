@@ -46,4 +46,15 @@ export class RefundService {
       where: { id },
     });
   }
+
+  findByCart(cartId: number) {
+  return this.prisma.refund.findMany({
+    where: { cartId },
+    include: {
+      product: true,
+      user: true,
+    },
+  });
+}
+
 }

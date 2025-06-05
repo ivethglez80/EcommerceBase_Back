@@ -24,7 +24,10 @@ export class FavoriteController {
   }
 
   @Delete(':productId')
-  removeFavorite(@Param('productId', ParseIntPipe) productId: number, @Request() req) {
+  removeFavorite(
+    @Param('productId', ParseIntPipe) productId: number,
+    @Request() req,
+  ) {
     return this.favoriteService.removeFavorite(req.user.id, productId);
   }
 
@@ -34,8 +37,20 @@ export class FavoriteController {
   }
 
   @Get(':productId')
-  async isFavorite(@Param('productId', ParseIntPipe) productId: number, @Request() req) {
-    const result = await this.favoriteService.isFavorite(req.user.id, productId);
+  async isFavorite(
+    @Param('productId', ParseIntPipe) productId: number,
+    @Request() req,
+  ) {
+    const result = await this.favoriteService.isFavorite(
+      req.user.id,
+      productId,
+    );
     return { isFavorite: result };
+  }
+
+  @Get('user/:userId')
+  @UseGuards(JwtAuthGuard)
+  getFavoritesByUser(@Param('userId', ParseIntPipe) userId: number) {
+    return this.favoriteService.getFavorites(userId);
   }
 }

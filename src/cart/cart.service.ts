@@ -168,5 +168,30 @@ async applyCouponToCart(userId: number, code: string) {
   return this.recalculateTotal(cart.id);
 }
 
+async getPendingCartByUserId(userId: number) {
+  return this.prisma.cart.findFirst({
+    where: {
+      userId,
+      status: 'PENDING',
+    },
+    include: {
+      items: { include: { product: true } },
+      coupon: true,
+    },
+  });
+}
+
+async getAllCartsByUser(userId: number) {
+  return this.prisma.cart.findMany({
+    where: { userId },
+    include: {
+      items: { include: { product: true } },
+      coupon: true,
+      payments: true,
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
 
 }

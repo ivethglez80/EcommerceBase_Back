@@ -1,4 +1,4 @@
-// src/profile/profile.controller.ts
+
 import {
   Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request, ParseIntPipe, ForbiddenException
 } from '@nestjs/common';
@@ -48,4 +48,12 @@ export class ProfileController {
   remove(@Param('id', ParseIntPipe) id: number, @Request() req) {
     return this.profileService.remove(id, req.user.role);
   }
+
+  @Get('user/:userId')
+@ApiOperation({ summary: 'Get profile by userId' })
+getByUserId(@Param('userId', ParseIntPipe) userId: number, @Request() req) {
+  const { id: currentUserId, role } = req.user;
+  return this.profileService.findByUserId(userId, currentUserId, role);
+}
+
 }

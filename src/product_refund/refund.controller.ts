@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
 import { RefundService } from './refund.service';
 import { CreateRefundDto } from './dto/create-refund.dto';
 import { UpdateRefundDto } from './dto/update-refund.dto';
@@ -43,5 +52,11 @@ export class RefundController {
   @Roles(Role.ADMIN)
   remove(@Param('id') id: string) {
     return this.refundService.remove(+id);
+  }
+
+  @Get('cart/:cartId')
+  @Roles(Role.ADMIN, Role.CUSTOMER)
+  findByCart(@Param('cartId') cartId: string) {
+    return this.refundService.findByCart(+cartId);
   }
 }

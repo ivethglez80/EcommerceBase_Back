@@ -43,10 +43,7 @@ export class PaymentController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a payment' })
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdatePaymentDto,
-  ) {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdatePaymentDto) {
     return this.paymentService.update(id, dto);
   }
 
@@ -54,5 +51,11 @@ export class PaymentController {
   @ApiOperation({ summary: 'Delete a payment' })
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.paymentService.remove(id);
+  }
+
+  @Get('cart/:cartId')
+  @ApiOperation({ summary: 'Get payments by cart ID' })
+  findByCart(@Param('cartId', ParseIntPipe) cartId: number) {
+    return this.paymentService.findByCart(cartId);
   }
 }

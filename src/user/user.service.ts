@@ -120,6 +120,7 @@ export class UserService {
     });
   }
 
+  
   async findAllSubscribed() {
     return this.prisma.user.findMany({
       where: { receiveNews: true },
@@ -128,7 +129,28 @@ export class UserService {
         name: true,
         lastname: true,
         email: true,
+        createdAt: true,
       },
     });
   }
+
+  async findOne(id: number) {
+  const user = await this.prisma.user.findUnique({
+    where: { id },
+    include: {
+      profile: true,
+      addresses: true,
+      carts: true,
+      favorites: true,
+      payments: true,
+      refunds: true,
+    },
+  });
+  if (!user) {
+    throw new NotFoundException('User not found');
+  }
+  return user;
+}
+
+
 }

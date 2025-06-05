@@ -68,4 +68,18 @@ export class CartController {
   applyCoupon(@Body() dto: ApplyCouponDto, @Request() req) {
     return this.cartService.applyCouponToCart(req.user.id, dto.code);
   }
+
+  @Get('user/:userId')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Get pending cart of a specific user (admin only)' })
+  getCartByUser(@Param('userId', ParseIntPipe) userId: number) {
+    return this.cartService.getPendingCartByUserId(userId);
+  }
+
+  @Get('all/user/:userId')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Get all carts of a specific user (admin only)' })
+  getAllCartsByUser(@Param('userId', ParseIntPipe) userId: number) {
+    return this.cartService.getAllCartsByUser(userId);
+  }
 }

@@ -53,4 +53,15 @@ export class PaymentService {
     await this.findOne(id); 
     return this.prisma.payment.delete({ where: { id } });
   }
+
+  findByCart(cartId: number) {
+  return this.prisma.payment.findMany({
+    where: { cartId },
+    include: {
+      paymentParts: true,
+      user: true,
+    },
+  });
+}
+
 }

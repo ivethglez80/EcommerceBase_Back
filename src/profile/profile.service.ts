@@ -50,4 +50,15 @@ export class ProfileService {
       where: { id },
     });
   }
+
+  async findByUserId(userId: number, currentUserId: number, currentUserRole: string) {
+  const profile = await this.prisma.profile.findUnique({ where: { userId } });
+  if (!profile) throw new NotFoundException('Profile not found');
+  if (currentUserRole !== 'ADMIN' && profile.userId !== currentUserId) {
+    throw new ForbiddenException('You are not allowed to view this profile');
+  }
+  return profile;
+}
+
+
 }

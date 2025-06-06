@@ -59,4 +59,10 @@ export class AddressController {
   remove(@Param('id', ParseIntPipe) id: number, @Request() req) {
     return this.addressService.remove(id, req.user.id, req.user.role);
   }
+
+  @Get('user/:userId')
+  @Roles(Role.ADMIN)
+  findAllByUserId(@Param('userId', ParseIntPipe) userId: number) {
+    return this.addressService.findAllByUser(userId);
+  }
 }

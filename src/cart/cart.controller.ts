@@ -69,6 +69,13 @@ export class CartController {
     return this.cartService.applyCouponToCart(req.user.id, dto.code);
   }
 
+  @Patch('remove-coupon')
+  @Roles(Role.ADMIN, Role.CUSTOMER)
+  @ApiOperation({ summary: 'Remove applied coupon from cart' })
+  removeCoupon(@Request() req) {
+    return this.cartService.removeCouponFromCart(req.user.id);
+  }
+
   @Get('user/:userId')
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Get pending cart of a specific user (admin only)' })

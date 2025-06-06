@@ -18,11 +18,23 @@ export class FavoriteService {
   }
 
   async getFavorites(userId: number) {
-    return this.prisma.favorite.findMany({
-      where: { userId },
-      include: { product: true },
-    });
-  }
+  return this.prisma.favorite.findMany({
+    where: { userId },
+    select: {
+      id: true,
+      createdAt: true,
+      product: {
+        select: {
+          id: true,
+          name: true,
+          price: true,
+          digital: true,
+        },
+      },
+    },
+  });
+}
+
 
   async isFavorite(userId: number, productId: number) {
     const fav = await this.prisma.favorite.findFirst({

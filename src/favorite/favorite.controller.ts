@@ -11,7 +11,9 @@ import {
 } from '@nestjs/common';
 import { FavoriteService } from './favorite.service';
 import { CreateFavoriteDto } from './dto/create-favorite.dto';
+import { FavoriteProductResponseDto } from './dto/favorite-product-response.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { ApiOkResponse } from '@nestjs/swagger';
 
 @UseGuards(JwtAuthGuard)
 @Controller('favorites')
@@ -50,6 +52,11 @@ export class FavoriteController {
 
   @Get('user/:userId')
   @UseGuards(JwtAuthGuard)
+   @ApiOkResponse({
+    description: 'Lista de favoritos del usuario con información del producto',
+    type: FavoriteProductResponseDto,
+    isArray: true,
+  })
   getFavoritesByUser(@Param('userId', ParseIntPipe) userId: number) {
     return this.favoriteService.getFavorites(userId);
   }

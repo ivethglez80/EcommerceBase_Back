@@ -168,6 +168,19 @@ async applyCouponToCart(userId: number, code: string) {
   return this.recalculateTotal(cart.id);
 }
 
+async removeCouponFromCart(userId: number) {
+  const cart = await this.getCartByUser(userId);
+  if (!cart) throw new NotFoundException('No pending cart found');
+
+  await this.prisma.cart.update({
+    where: { id: cart.id },
+    data: { couponId: null },
+  });
+
+  return this.recalculateTotal(cart.id);
+}
+
+
 async getPendingCartByUserId(userId: number) {
   return this.prisma.cart.findFirst({
     where: {
@@ -188,6 +201,8 @@ async getAllCartsByUser(userId: number) {
       items: { include: { product: true } },
       coupon: true,
       payments: true,
+      refunds: true,
+      delivery: true,
     },
     orderBy: { createdAt: 'desc' },
   });

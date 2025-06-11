@@ -8,6 +8,18 @@ export class CreateAddressDto {
   street: string;
 
   @IsString()
+  streetNumber: string;
+
+  @IsString()
+  floor: string;
+
+  @IsString()
+  department: string;
+
+  @IsString()
+  observation: string;
+
+  @IsString()
   city: string;
 
   @IsString()

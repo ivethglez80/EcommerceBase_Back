@@ -44,7 +44,7 @@ model Profile {
   id        Int    @id @default(autoincrement())
   userId    Int    @unique
   user      User   @relation(fields: [userId], references: [id])
-  bio       String?
+  bio       String? @db.Text
   phone     String?
   birthdate DateTime?
 }
@@ -54,6 +54,10 @@ model Address {
   userId    Int
   user      User   @relation(fields: [userId], references: [id])
   street    String
+  streetNumber String
+  floor       String  
+  department  String
+  observation String @db.Text 
   city      String
   state     String
   zipCode   String

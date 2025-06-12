@@ -9,6 +9,7 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { Product } from '@prisma/client';
 import { Express } from 'express';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class ProductService {
@@ -18,24 +19,23 @@ export class ProductService {
   ) {}
 
   async create(dto: CreateProductDto): Promise<Product> {
-  const product = await this.prisma.product.create({
-    data: {
-      name: dto.name,
-      description: dto.description,
-      digital: dto.digital,
-      price: dto.price,
-      height: dto.height,
-      width: dto.width,
-      depth: dto.depth,
-      productWeight: dto.productWeight,
-      categoryId: dto.categoryId,
-      urlPreview: dto.urlPreview || null,
-      stock: dto.stock ?? null,
-    },
-  });
-  return product;
-}
-
+    const product = await this.prisma.product.create({
+      data: {
+        name: dto.name,
+        description: dto.description,
+        digital: dto.digital,
+        price: dto.price,
+        height: dto.height,
+        width: dto.width,
+        depth: dto.depth,
+        productWeight: dto.productWeight,
+        categoryId: dto.categoryId,
+        urlPreview: dto.urlPreview || null,
+        stock: dto.stock ?? null,
+      },
+    });
+    return product;
+  }
 
   async findAll(): Promise<Product[]> {
     return this.prisma.product.findMany({
@@ -86,37 +86,61 @@ export class ProductService {
     });
   }
 
-async remove(id: number): Promise<void> {
-  const existing = await this.prisma.product.findUnique({
-    where: { id },
-    include: { productImages: true },
-  });
-  if (!existing) {
-    throw new NotFoundException('Product not found');
+  async remove(id: number): Promise<void> {
+    const existing = await this.prisma.product.findUnique({
+      where: { id },
+      include: { productImages: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('Product not found');
+    }
+    for (const image of existing.productImages) {
+      await this.cloudinaryService.deleteFile(image.publicId);
+    }
+    await this.prisma.productImage.deleteMany({
+      where: { productId: id },
+    });
+    await this.prisma.product.delete({ where: { id } });
   }
-  for (const image of existing.productImages) {
-    await this.cloudinaryService.deleteFile(image.publicId);
+
+  async getAllProductsWithFavoriteFlag(userId: number) {
+    const [products, favorites] = await Promise.all([
+      this.prisma.product.findMany(),
+      this.prisma.favorite.findMany({ where: { userId } }),
+    ]);
+
+    const favoriteIds = new Set(favorites.map((f) => f.productId));
+
+    return products.map((product) => ({
+      ...product,
+      isFavorite: favoriteIds.has(product.id),
+    }));
   }
-  await this.prisma.productImage.deleteMany({
-    where: { productId: id },
-  });
-  await this.prisma.product.delete({ where: { id } });
-}
 
-
-async getAllProductsWithFavoriteFlag(userId: number) {
-  const [products, favorites] = await Promise.all([
-    this.prisma.product.findMany(),
-    this.prisma.favorite.findMany({ where: { userId } }),
-  ]);
-
-  const favoriteIds = new Set(favorites.map(f => f.productId));
-
-  return products.map(product => ({
-    ...product,
-    isFavorite: favoriteIds.has(product.id),
-  }));
-}
-
-
+  async findFiltered(params: {
+    categoryId?: number;
+    digital?: boolean;
+    search?: string;
+  }): Promise<Product[]> {
+    const { categoryId, digital, search } = params;
+    const where: Prisma.ProductWhereInput = {
+      ...(categoryId ? { categoryId } : {}),
+      ...(digital !== undefined ? { digital } : {}),
+      ...(search
+        ? {
+            name: {
+              contains: search,
+              mode: 'insensitive',
+            } as Prisma.StringFilter,
+          }
+        : {}),
+    };
+    return this.prisma.product.findMany({
+      where,
+      include: {
+        category: true,
+        productImages: true,
+      },
+    });
+  }
 }

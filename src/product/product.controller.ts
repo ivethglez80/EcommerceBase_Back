@@ -13,6 +13,7 @@ import {
   ParseIntPipe,
   Request,
   ForbiddenException,
+  Query,
 } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -93,4 +94,18 @@ create(
     const userId = req.user.id;
     return this.productService.getAllProductsWithFavoriteFlag(userId);
   }
+
+  @Get('filter')
+getFiltered(
+  @Query('categoryId') categoryId: string,
+  @Query('digital') digital: string,
+  @Query('search') search: string,
+) {
+  return this.productService.findFiltered({
+    categoryId: categoryId ? parseInt(categoryId) : undefined,
+    digital: digital !== undefined ? digital === 'true' : undefined,
+    search,
+  });
+}
+
 }

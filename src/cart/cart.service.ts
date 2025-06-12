@@ -209,4 +209,28 @@ async getAllCartsByUser(userId: number) {
 }
 
 
+async getTopSellingProducts(start: Date, end: Date, order: 'asc' | 'desc') {
+  return this.prisma.cartProduct.groupBy({
+    by: ['productId'],
+    where: {
+      cart: {
+        createdAt: {
+          gte: start,
+          lte: end,
+        },
+        status: 'PAID',
+      },
+    },
+    _sum: {
+      quantity: true,
+    },
+    orderBy: {
+      _sum: {
+        quantity: order,
+      },
+    },
+  });
+}
+
+
 }

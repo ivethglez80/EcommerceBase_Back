@@ -10,6 +10,7 @@ import {
   ParseIntPipe,
   ForbiddenException,
   UseInterceptors,
+  Header,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -124,6 +125,14 @@ export class UserController {
       throw new ForbiddenException();
     }
     return this.userService.findAllSubscribed();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('export-subscribed')
+  @Header('Content-Type', 'text/csv')
+  @Header('Content-Disposition', 'attachment; filename=suscriptores.csv')
+  async exportSubscribed() {
+    return this.userService.exportSubscribedToCSV();
   }
 
   @Get(':id')

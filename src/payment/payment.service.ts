@@ -64,4 +64,29 @@ export class PaymentService {
   });
 }
 
+
+async getPaymentsByDateRange(start: Date, end: Date) {
+  return this.prisma.payment.findMany({
+    where: {
+      createdAt: {
+        gte: start,
+        lte: end,
+      },
+      status: 'COMPLETED',
+    },
+    include: {
+      cart: {
+        include: {
+          items: {
+            include: {
+              product: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+
 }

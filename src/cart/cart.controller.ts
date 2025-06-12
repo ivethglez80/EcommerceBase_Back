@@ -9,6 +9,8 @@ import {
   Request,
   Get,
   ParseIntPipe,
+  Query,
+  BadRequestException,
 } from '@nestjs/common';
 import { CartService } from './cart.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -88,5 +90,25 @@ export class CartController {
   @ApiOperation({ summary: 'Get all carts of a specific user (admin only)' })
   getAllCartsByUser(@Param('userId', ParseIntPipe) userId: number) {
     return this.cartService.getAllCartsByUser(userId);
+  }
+
+  @Get('top-products')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Get top selling products by date range' })
+  getTopSellingProducts(
+    @Query('start') start: string,
+    @Query('end') end: string,
+    @Query('order') order: 'asc' | 'desc' = 'desc',
+  ) {
+    if (!start || !end) {
+      throw new BadRequestException(
+        'start and end query parameters are required',
+      );
+    }
+
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+
+    return this.cartService.getTopSellingProducts(startDate, endDate, order);
   }
 }

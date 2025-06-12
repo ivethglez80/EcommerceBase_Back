@@ -57,4 +57,23 @@ export class RefundService {
   });
 }
 
+async getRefundsByDateRange(start: Date, end: Date, order: 'asc' | 'desc') {
+  return this.prisma.refund.findMany({
+    where: {
+      createdAt: {
+        gte: start,
+        lte: end,
+      },
+    },
+    orderBy: {
+      createdAt: order,
+    },
+    include: {
+      user: true,
+      product: true,
+    },
+  });
+}
+
+
 }

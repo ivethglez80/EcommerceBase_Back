@@ -9,6 +9,7 @@ import {
   UseGuards,
   Request,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
 import { PaymentService } from './payment.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -57,5 +58,16 @@ export class PaymentController {
   @ApiOperation({ summary: 'Get payments by cart ID' })
   findByCart(@Param('cartId', ParseIntPipe) cartId: number) {
     return this.paymentService.findByCart(cartId);
+  }
+
+  @Get('range')
+  @ApiOperation({ summary: 'Get payments by date range' })
+  getPaymentsByDateRange(
+    @Query('start') start: string,
+    @Query('end') end: string,
+  ) {
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    return this.paymentService.getPaymentsByDateRange(startDate, endDate);
   }
 }

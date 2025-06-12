@@ -134,6 +134,15 @@ export class UserService {
     });
   }
 
+  async exportSubscribedToCSV() {
+  const users = await this.findAllSubscribed();
+  let csv = 'Nombre,Apellido,Email,Fecha de Suscripción\n';  
+  users.forEach(user => {
+    csv += `"${user.name}","${user.lastname}","${user.email}","${user.createdAt}"\n`;
+  });  
+  return csv;
+}
+
   async findOne(id: number) {
   const user = await this.prisma.user.findUnique({
     where: { id },

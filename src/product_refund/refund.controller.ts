@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 import { RefundService } from './refund.service';
 import { CreateRefundDto } from './dto/create-refund.dto';
@@ -58,5 +59,17 @@ export class RefundController {
   @Roles(Role.ADMIN, Role.CUSTOMER)
   findByCart(@Param('cartId') cartId: string) {
     return this.refundService.findByCart(+cartId);
+  }
+
+  @Get('range')
+  @Roles(Role.ADMIN)
+  getRefundsByDateRange(
+    @Query('start') start: string,
+    @Query('end') end: string,
+    @Query('order') order: 'asc' | 'desc' = 'desc',
+  ) {
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    return this.refundService.getRefundsByDateRange(startDate, endDate, order);
   }
 }

@@ -31,7 +31,8 @@ model User {
   carts      Cart[]
   favorites  Favorite[]
   payments   Payment[]
-  refunds    Refund[]
+  
+  s    Refund[]
 }
 
 enum Role {
@@ -192,6 +193,7 @@ model Delivery {
   personPhone      String?
   appName          String?
   trackingNumber   String?
+  trackingUrl      String?
   sentDate         DateTime?
   receivedDate     DateTime?
   deliveryStatus   DeliveryStatus?

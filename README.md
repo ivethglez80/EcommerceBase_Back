@@ -34,3 +34,8 @@ obtener credenciales
 
 # api docs
 http://localhost:3001/api/docs
+
+
+# url de redireccion para google console para register con 0auth:
+http://localhost:3001/auth/google/redirect
+

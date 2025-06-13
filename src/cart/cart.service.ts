@@ -1,11 +1,9 @@
-
 import {
   Injectable,
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-
 
 @Injectable()
 export class CartService {
@@ -15,7 +13,7 @@ export class CartService {
     const existing = await this.prisma.cart.findFirst({
       where: {
         userId,
-        status: 'PENDING', 
+        status: 'PENDING',
       },
       include: {
         items: { include: { product: true } },
@@ -25,84 +23,95 @@ export class CartService {
     return this.prisma.cart.create({
       data: { userId },
       include: {
-        items: { include: { product: true } },
+        items: {
+          include: {
+            product: {
+              include: {
+                category: true,
+                productImages: true,
+              },
+            },
+          },
+        },
       },
     });
   }
 
   async addProduct(userId: number, productId: number, quantity: number) {
-  const cart = await this.createOrGetPendingCart(userId);
-  const product = await this.prisma.product.findUnique({
-    where: { id: productId },
-  });
-  if (!product) {
-    throw new NotFoundException('Product not found');
-  }
-  if (!product.active) {
-    throw new ForbiddenException('Product is inactive');
-  }
-  if (product.stock !== null && quantity > product.stock) {
-    throw new ForbiddenException('Requested quantity exceeds available stock');
-  }
-  const existingItem = await this.prisma.cartProduct.findFirst({
-    where: {
-      cartId: cart.id,
-      productId,
-    },
-  });
-  if (existingItem) {
-    const newQty = existingItem.quantity + quantity;
-    if (product.stock !== null && newQty > product.stock) {
-      throw new ForbiddenException('Updated quantity exceeds available stock');
-    }
-    await this.prisma.cartProduct.update({
-      where: { id: existingItem.id },
-      data: { quantity: newQty },
+    const cart = await this.createOrGetPendingCart(userId);
+    const product = await this.prisma.product.findUnique({
+      where: { id: productId },
     });
-  } else {
-    await this.prisma.cartProduct.create({
-      data: {
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+    if (!product.active) {
+      throw new ForbiddenException('Product is inactive');
+    }
+    if (product.stock !== null && quantity > product.stock) {
+      throw new ForbiddenException(
+        'Requested quantity exceeds available stock',
+      );
+    }
+    const existingItem = await this.prisma.cartProduct.findFirst({
+      where: {
         cartId: cart.id,
         productId,
-        quantity,
+      },
+    });
+    if (existingItem) {
+      const newQty = existingItem.quantity + quantity;
+      if (product.stock !== null && newQty > product.stock) {
+        throw new ForbiddenException(
+          'Updated quantity exceeds available stock',
+        );
+      }
+      await this.prisma.cartProduct.update({
+        where: { id: existingItem.id },
+        data: { quantity: newQty },
+      });
+    } else {
+      await this.prisma.cartProduct.create({
+        data: {
+          cartId: cart.id,
+          productId,
+          quantity,
+        },
+      });
+    }
+    return this.recalculateTotal(cart.id);
+  }
+
+  async recalculateTotal(cartId: number) {
+    const cart = await this.prisma.cart.findUnique({
+      where: { id: cartId },
+      include: {
+        items: { include: { product: true } },
+        coupon: true, // incluir el cupón si está aplicado
+      },
+    });
+    if (!cart) throw new NotFoundException('Cart not found');
+    const subtotal = cart.items.reduce(
+      (acc, item) => acc + item.product.price * item.quantity,
+      0,
+    );
+    let discount = 0;
+    if (cart.coupon && cart.coupon.active) {
+      if (cart.coupon.percent) {
+        discount = (subtotal * cart.coupon.percent) / 100;
+      } else if (cart.coupon.amount) {
+        discount = cart.coupon.amount;
+      }
+    }
+    const total = Math.max(0, subtotal - discount);
+    return this.prisma.cart.update({
+      where: { id: cartId },
+      data: { total },
+      include: {
+        items: { include: { product: true } },
       },
     });
   }
-  return this.recalculateTotal(cart.id);
-}
-
-
- async recalculateTotal(cartId: number) {
-  const cart = await this.prisma.cart.findUnique({
-    where: { id: cartId },
-    include: {
-      items: { include: { product: true } },
-      coupon: true, // incluir el cupón si está aplicado
-    },
-  });
-  if (!cart) throw new NotFoundException('Cart not found');
-  const subtotal = cart.items.reduce(
-    (acc, item) => acc + item.product.price * item.quantity,
-    0,
-  );
-  let discount = 0;
-  if (cart.coupon && cart.coupon.active) {
-    if (cart.coupon.percent) {
-      discount = (subtotal * cart.coupon.percent) / 100;
-    } else if (cart.coupon.amount) {
-      discount = cart.coupon.amount;
-    }
-  }
-  const total = Math.max(0, subtotal - discount); 
-  return this.prisma.cart.update({
-    where: { id: cartId },
-    data: { total },
-    include: {
-      items: { include: { product: true } },
-    },
-  });
-}
-
 
   async getCartByUser(userId: number) {
     return this.prisma.cart.findFirst({
@@ -131,106 +140,104 @@ export class CartService {
   }
 
   async updateQuantity(userId: number, productId: number, quantity: number) {
-  const cart = await this.getCartByUser(userId);
-  if (!cart) throw new NotFoundException('No pending cart found');
+    const cart = await this.getCartByUser(userId);
+    if (!cart) throw new NotFoundException('No pending cart found');
 
-  const item = await this.prisma.cartProduct.findFirst({
-    where: { cartId: cart.id, productId },
-    include: { product: true },
-  });
+    const item = await this.prisma.cartProduct.findFirst({
+      where: { cartId: cart.id, productId },
+      include: { product: true },
+    });
 
-  if (!item) throw new NotFoundException('Product not in cart');
-  if (item.product.stock !== null && quantity > item.product.stock) {
-    throw new ForbiddenException('Requested quantity exceeds available stock');
+    if (!item) throw new NotFoundException('Product not in cart');
+    if (item.product.stock !== null && quantity > item.product.stock) {
+      throw new ForbiddenException(
+        'Requested quantity exceeds available stock',
+      );
+    }
+
+    await this.prisma.cartProduct.update({
+      where: { id: item.id },
+      data: { quantity },
+    });
+
+    return this.recalculateTotal(cart.id);
   }
 
-  await this.prisma.cartProduct.update({
-    where: { id: item.id },
-    data: { quantity },
-  });
-
-  return this.recalculateTotal(cart.id);
-}
-
-async applyCouponToCart(userId: number, code: string) {
-  const cart = await this.getCartByUser(userId);
-  if (!cart) throw new NotFoundException('No pending cart found');
-  const coupon = await this.prisma.coupon.findUnique({
-    where: { code },
-  });
-  if (!coupon || !coupon.active) {
-    throw new NotFoundException('Invalid or inactive coupon');
+  async applyCouponToCart(userId: number, code: string) {
+    const cart = await this.getCartByUser(userId);
+    if (!cart) throw new NotFoundException('No pending cart found');
+    const coupon = await this.prisma.coupon.findUnique({
+      where: { code },
+    });
+    if (!coupon || !coupon.active) {
+      throw new NotFoundException('Invalid or inactive coupon');
+    }
+    await this.prisma.cart.update({
+      where: { id: cart.id },
+      data: { couponId: coupon.id },
+    });
+    return this.recalculateTotal(cart.id);
   }
-  await this.prisma.cart.update({
-    where: { id: cart.id },
-    data: { couponId: coupon.id },
-  });
-  return this.recalculateTotal(cart.id);
-}
 
-async removeCouponFromCart(userId: number) {
-  const cart = await this.getCartByUser(userId);
-  if (!cart) throw new NotFoundException('No pending cart found');
+  async removeCouponFromCart(userId: number) {
+    const cart = await this.getCartByUser(userId);
+    if (!cart) throw new NotFoundException('No pending cart found');
 
-  await this.prisma.cart.update({
-    where: { id: cart.id },
-    data: { couponId: null },
-  });
+    await this.prisma.cart.update({
+      where: { id: cart.id },
+      data: { couponId: null },
+    });
 
-  return this.recalculateTotal(cart.id);
-}
+    return this.recalculateTotal(cart.id);
+  }
 
+  async getPendingCartByUserId(userId: number) {
+    return this.prisma.cart.findFirst({
+      where: {
+        userId,
+        status: 'PENDING',
+      },
+      include: {
+        items: { include: { product: true } },
+        coupon: true,
+      },
+    });
+  }
 
-async getPendingCartByUserId(userId: number) {
-  return this.prisma.cart.findFirst({
-    where: {
-      userId,
-      status: 'PENDING',
-    },
-    include: {
-      items: { include: { product: true } },
-      coupon: true,
-    },
-  });
-}
+  async getAllCartsByUser(userId: number) {
+    return this.prisma.cart.findMany({
+      where: { userId },
+      include: {
+        items: { include: { product: true } },
+        coupon: true,
+        payments: true,
+        refunds: true,
+        delivery: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
 
-async getAllCartsByUser(userId: number) {
-  return this.prisma.cart.findMany({
-    where: { userId },
-    include: {
-      items: { include: { product: true } },
-      coupon: true,
-      payments: true,
-      refunds: true,
-      delivery: true,
-    },
-    orderBy: { createdAt: 'desc' },
-  });
-}
-
-
-async getTopSellingProducts(start: Date, end: Date, order: 'asc' | 'desc') {
-  return this.prisma.cartProduct.groupBy({
-    by: ['productId'],
-    where: {
-      cart: {
-        createdAt: {
-          gte: start,
-          lte: end,
+  async getTopSellingProducts(start: Date, end: Date, order: 'asc' | 'desc') {
+    return this.prisma.cartProduct.groupBy({
+      by: ['productId'],
+      where: {
+        cart: {
+          createdAt: {
+            gte: start,
+            lte: end,
+          },
+          status: 'PAID',
         },
-        status: 'PAID',
       },
-    },
-    _sum: {
-      quantity: true,
-    },
-    orderBy: {
       _sum: {
-        quantity: order,
+        quantity: true,
       },
-    },
-  });
-}
-
-
+      orderBy: {
+        _sum: {
+          quantity: order,
+        },
+      },
+    });
+  }
 }

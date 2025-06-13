@@ -57,6 +57,8 @@ export class FavoriteController {
     type: FavoriteProductResponseDto,
     isArray: true,
   })
+
+  
   getFavoritesByUser(@Param('userId', ParseIntPipe) userId: number) {
     return this.favoriteService.getFavorites(userId);
   }

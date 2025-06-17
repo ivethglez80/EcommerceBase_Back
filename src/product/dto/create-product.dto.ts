@@ -47,4 +47,14 @@ export class CreateProductDto {
   @IsOptional()
   @IsNumber()
   stock?: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsNumber()
+  eventId?: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsNumber()
+  themeId?: number;
 }

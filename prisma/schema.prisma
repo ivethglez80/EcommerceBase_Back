@@ -32,7 +32,7 @@ model User {
   favorites  Favorite[]
   payments   Payment[]
   
-  s    Refund[]
+  refunds    Refund[]
 }
 
 enum Role {
@@ -84,6 +84,10 @@ model Product {
   productWeight    Float
   categoryId       Int
   category         ProductCategory @relation(fields: [categoryId], references: [id])
+  eventId          Int?
+  event            EventType?      @relation(fields: [eventId], references: [id])
+  themeId          Int?
+  theme            Theme?          @relation(fields: [themeId], references: [id])
 }
 
 model ProductImage {
@@ -100,6 +104,19 @@ model ProductCategory {
   name  String  @unique
   products Product[]
 }
+
+model EventType {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
+}
+
+model Theme {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
+}
+
 
 model Cart {
   id        Int           @id @default(autoincrement())

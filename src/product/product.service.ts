@@ -42,6 +42,8 @@ export class ProductService {
       include: {
         category: true,
         productImages: true,
+        event: true,      
+        theme: true,
       },
     });
   }
@@ -52,6 +54,8 @@ export class ProductService {
       include: {
         category: true,
         productImages: true,
+        event: true,      
+        theme: true,
       },
     });
     if (!product) {
@@ -140,6 +144,8 @@ export class ProductService {
       include: {
         category: true,
         productImages: true,
+        event: true,      
+        theme: true,
       },
     });
   }

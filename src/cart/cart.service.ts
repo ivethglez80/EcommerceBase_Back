@@ -2,6 +2,8 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -19,8 +21,10 @@ export class CartService {
         items: { include: { product: true } },
       },
     });
-    if (existing) return existing;
-    return this.prisma.cart.create({
+     if (existing) {
+    return this.recalculateTotal(existing.id);
+  }
+    const created = await this.prisma.cart.create({
       data: { userId },
       include: {
         items: {
@@ -35,6 +39,7 @@ export class CartService {
         },
       },
     });
+    return this.recalculateTotal(created.id);
   }
 
   async addProduct(userId: number, productId: number, quantity: number) {
@@ -48,8 +53,12 @@ export class CartService {
     if (!product.active) {
       throw new ForbiddenException('Product is inactive');
     }
-    if (product.stock !== null && quantity > product.stock) {
-      throw new ForbiddenException(
+    if (
+      !product.digital &&
+      product.stock !== null &&
+      product.stock < quantity
+    ) {
+      throw new BadRequestException(
         'Requested quantity exceeds available stock',
       );
     }
@@ -59,6 +68,9 @@ export class CartService {
         productId,
       },
     });
+    if (existingItem && product.digital) {
+    throw new ConflictException('Este producto digital ya está en tu carrito');
+    }    
     if (existingItem) {
       const newQty = existingItem.quantity + quantity;
       if (product.stock !== null && newQty > product.stock) {
@@ -82,36 +94,51 @@ export class CartService {
     return this.recalculateTotal(cart.id);
   }
 
-  async recalculateTotal(cartId: number) {
-    const cart = await this.prisma.cart.findUnique({
-      where: { id: cartId },
-      include: {
-        items: { include: { product: true } },
-        coupon: true, // incluir el cupón si está aplicado
+ async recalculateTotal(cartId: number) {
+  const cart = await this.prisma.cart.findUnique({
+    where: { id: cartId },
+    include: {
+      items: {
+        include: {
+          product: {
+            include: {
+              category: true,
+              productImages: true,
+            },
+          },
+        },
       },
-    });
-    if (!cart) throw new NotFoundException('Cart not found');
-    const subtotal = cart.items.reduce(
-      (acc, item) => acc + item.product.price * item.quantity,
-      0,
-    );
-    let discount = 0;
-    if (cart.coupon && cart.coupon.active) {
-      if (cart.coupon.percent) {
-        discount = (subtotal * cart.coupon.percent) / 100;
-      } else if (cart.coupon.amount) {
-        discount = cart.coupon.amount;
-      }
+      coupon: true,
+    },
+  });
+  if (!cart) throw new NotFoundException('Cart not found');
+  const subtotal = cart.items.reduce(
+    (acc, item) => acc + item.product.price * item.quantity,
+    0,
+  );
+  let discount = 0;
+  if (cart.coupon && cart.coupon.active) {
+    if (cart.coupon.percent) {
+      discount = (subtotal * cart.coupon.percent) / 100;
+    } else if (cart.coupon.amount) {
+      discount = cart.coupon.amount;
     }
-    const total = Math.max(0, subtotal - discount);
-    return this.prisma.cart.update({
-      where: { id: cartId },
-      data: { total },
-      include: {
-        items: { include: { product: true } },
-      },
-    });
   }
+  const total = Math.max(0, subtotal - discount);
+  await this.prisma.cart.update({
+    where: { id: cartId },
+    data: { total },
+  });
+  return {
+    id: cart.id,
+    items: cart.items,
+    coupon: cart.coupon,
+    subtotal,
+    discount,
+    total,
+  };
+}
+
 
   async getCartByUser(userId: number) {
     return this.prisma.cart.findFirst({

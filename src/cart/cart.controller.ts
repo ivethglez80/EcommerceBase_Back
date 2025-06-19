@@ -32,14 +32,14 @@ export class CartController {
   @Get()
   @ApiOperation({ summary: 'Get or create pending cart for the logged user' })
   getOrCreate(@Request() req) {
-    return this.cartService.createOrGetPendingCart(req.user.id);
+    return this.cartService.createOrGetPendingCart(req.user.userId);
   }
 
   @Post('add')
   @ApiOperation({ summary: 'Add product to cart or update quantity if exists' })
-  addToCart(@Request() req, @Body() dto: AddToCartDto) {
+  addToCart(@Request() req, @Body() dto: AddToCartDto) {    
     return this.cartService.addProduct(
-      req.user.id,
+      req.user.userId,
       dto.productId,
       dto.quantity,
     );

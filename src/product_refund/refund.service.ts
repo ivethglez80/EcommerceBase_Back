@@ -24,6 +24,9 @@ export class RefundService {
   }
 
   findOne(id: number) {
+     if (!id || isNaN(id)) {
+    throw new Error('ID inválido');
+  }
     return this.prisma.refund.findUnique({
       where: { id },
       include: {
@@ -69,8 +72,20 @@ async getRefundsByDateRange(start: Date, end: Date, order: 'asc' | 'desc') {
       createdAt: order,
     },
     include: {
-      user: true,
-      product: true,
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+      product: {
+        select: {
+          id: true,
+          name: true,
+          price: true,
+        },
+      },
     },
   });
 }

@@ -22,7 +22,7 @@ export class FavoriteController {
 
   @Post()
   addFavorite(@Body() dto: CreateFavoriteDto, @Request() req) {
-    return this.favoriteService.addFavorite(req.user.id, dto.productId);
+    return this.favoriteService.addFavorite(req.user.userId, dto.productId);
   }
 
   @Delete(':productId')
@@ -30,7 +30,7 @@ export class FavoriteController {
     @Param('productId', ParseIntPipe) productId: number,
     @Request() req,
   ) {
-    return this.favoriteService.removeFavorite(req.user.id, productId);
+    return this.favoriteService.removeFavorite(req.user.userId, productId);
   }
 
   @Get()

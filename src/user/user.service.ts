@@ -136,6 +136,8 @@ export class UserService {
 
   async exportSubscribedToCSV() {
   const users = await this.findAllSubscribed();
+  console.log("Usuarios suscritos:", users);
+  if (users.length === 0) return "No hay suscriptores";
   let csv = 'Nombre,Apellido,Email,Fecha de Suscripción\n';  
   users.forEach(user => {
     csv += `"${user.name}","${user.lastname}","${user.email}","${user.createdAt}"\n`;

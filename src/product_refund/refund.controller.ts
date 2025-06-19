@@ -8,6 +8,8 @@ import {
   Delete,
   UseGuards,
   Query,
+  BadRequestException,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { RefundService } from './refund.service';
 import { CreateRefundDto } from './dto/create-refund.dto';
@@ -37,10 +39,32 @@ export class RefundController {
     return this.refundService.findAll();
   }
 
+   @Get('range')
+  @Roles(Role.ADMIN)
+  async getRefundsByDateRange(
+    @Query('start') start: string,
+    @Query('end') end: string,
+    @Query('order') order: 'asc' | 'desc' = 'desc',
+  ) {
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      throw new BadRequestException(
+        'Formato de fecha inválido. Use YYYY-MM-DD',
+      );
+    }
+    if (startDate > endDate) {
+      throw new BadRequestException(
+        'La fecha de inicio no puede ser mayor a la fecha final',
+      );
+    }
+    return this.refundService.getRefundsByDateRange(startDate, endDate, order);
+  }
+
   @Get(':id')
   @Roles(Role.ADMIN, Role.CUSTOMER)
-  findOne(@Param('id') id: string) {
-    return this.refundService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.refundService.findOne(id);
   }
 
   @Patch(':id')
@@ -61,15 +85,5 @@ export class RefundController {
     return this.refundService.findByCart(+cartId);
   }
 
-  @Get('range')
-  @Roles(Role.ADMIN)
-  getRefundsByDateRange(
-    @Query('start') start: string,
-    @Query('end') end: string,
-    @Query('order') order: 'asc' | 'desc' = 'desc',
-  ) {
-    const startDate = new Date(start);
-    const endDate = new Date(end);
-    return this.refundService.getRefundsByDateRange(startDate, endDate, order);
-  }
+
 }

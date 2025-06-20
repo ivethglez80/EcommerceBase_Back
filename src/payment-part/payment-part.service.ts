@@ -34,4 +34,6 @@ export class PaymentPartService {
     if (!existing) throw new NotFoundException('Payment part not found');
     return this.prisma.paymentPart.delete({ where: { id } });
   }
+
+  
 }

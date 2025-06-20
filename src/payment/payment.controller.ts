@@ -27,7 +27,7 @@ export class PaymentController {
   @Post()
   @ApiOperation({ summary: 'Create new payment' })
   create(@Request() req, @Body() dto: CreatePaymentDto) {
-    return this.paymentService.create(req.user.id, dto);
+    return this.paymentService.create(req.user.userId, dto);
   }
 
   @Get()

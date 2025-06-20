@@ -4,11 +4,7 @@ import { IsInt, IsOptional, IsPositive } from 'class-validator';
 export class CreatePaymentDto {
   @ApiProperty()
   @IsInt()
-  cartId: number;
-
-  @ApiProperty()
-  @IsInt()
-  userId: number;
+  cartId: number; 
 
   @ApiProperty()
   @IsPositive()

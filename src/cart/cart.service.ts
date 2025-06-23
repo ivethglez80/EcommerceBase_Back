@@ -21,9 +21,9 @@ export class CartService {
         items: { include: { product: true } },
       },
     });
-     if (existing) {
-    return this.recalculateTotal(existing.id);
-  }
+    if (existing) {
+      return this.recalculateTotal(existing.id);
+    }
     const created = await this.prisma.cart.create({
       data: { userId },
       include: {
@@ -69,8 +69,10 @@ export class CartService {
       },
     });
     if (existingItem && product.digital) {
-    throw new ConflictException('Este producto digital ya está en tu carrito');
-    }    
+      throw new ConflictException(
+        'Este producto digital ya está en tu carrito',
+      );
+    }
     if (existingItem) {
       const newQty = existingItem.quantity + quantity;
       if (product.stock !== null && newQty > product.stock) {
@@ -94,51 +96,50 @@ export class CartService {
     return this.recalculateTotal(cart.id);
   }
 
- async recalculateTotal(cartId: number) {
-  const cart = await this.prisma.cart.findUnique({
-    where: { id: cartId },
-    include: {
-      items: {
-        include: {
-          product: {
-            include: {
-              category: true,
-              productImages: true,
+  async recalculateTotal(cartId: number) {
+    const cart = await this.prisma.cart.findUnique({
+      where: { id: cartId },
+      include: {
+        items: {
+          include: {
+            product: {
+              include: {
+                category: true,
+                productImages: true,
+              },
             },
           },
         },
+        coupon: true,
       },
-      coupon: true,
-    },
-  });
-  if (!cart) throw new NotFoundException('Cart not found');
-  const subtotal = cart.items.reduce(
-    (acc, item) => acc + item.product.price * item.quantity,
-    0,
-  );
-  let discount = 0;
-  if (cart.coupon && cart.coupon.active) {
-    if (cart.coupon.percent) {
-      discount = (subtotal * cart.coupon.percent) / 100;
-    } else if (cart.coupon.amount) {
-      discount = cart.coupon.amount;
+    });
+    if (!cart) throw new NotFoundException('Cart not found');
+    const subtotal = cart.items.reduce(
+      (acc, item) => acc + item.product.price * item.quantity,
+      0,
+    );
+    let discount = 0;
+    if (cart.coupon && cart.coupon.active) {
+      if (cart.coupon.percent) {
+        discount = (subtotal * cart.coupon.percent) / 100;
+      } else if (cart.coupon.amount) {
+        discount = cart.coupon.amount;
+      }
     }
+    const total = Math.max(0, subtotal - discount);
+    await this.prisma.cart.update({
+      where: { id: cartId },
+      data: { total },
+    });
+    return {
+      id: cart.id,
+      items: cart.items,
+      coupon: cart.coupon,
+      subtotal,
+      discount,
+      total,
+    };
   }
-  const total = Math.max(0, subtotal - discount);
-  await this.prisma.cart.update({
-    where: { id: cartId },
-    data: { total },
-  });
-  return {
-    id: cart.id,
-    items: cart.items,
-    coupon: cart.coupon,
-    subtotal,
-    discount,
-    total,
-  };
-}
-
 
   async getCartByUser(userId: number) {
     return this.prisma.cart.findFirst({
@@ -235,7 +236,18 @@ export class CartService {
     return this.prisma.cart.findMany({
       where: { userId },
       include: {
-        items: { include: { product: true } },
+        items: {
+          include: {
+            product: {
+              include: {
+                category: true,
+                productImages: true,
+                event: true,
+                theme: true,
+              },
+            },
+          },
+        },
         coupon: true,
         payments: true,
         refunds: true,

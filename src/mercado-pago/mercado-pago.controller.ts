@@ -1,0 +1,134 @@
+import {
+  Body,
+  Controller,
+  Post,
+  UseGuards,
+  Request,
+  HttpCode,
+  BadRequestException,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { MercadoPagoService } from './mercado-pago.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { Request as ExpressRequest } from 'express';
+import { CreatePreferenceDto } from './dto/create-mp-payment.dto';
+
+interface AuthenticatedRequest extends ExpressRequest {
+  user: { userId: number };
+}
+
+@ApiTags('mercado-pago')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('mercado-pago')
+export class MercadoPagoController {
+  constructor(
+    private readonly mpService: MercadoPagoService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  @Post('create')
+  @ApiOperation({ summary: 'Crear preferencia de pago con Mercado Pago' })
+  async createPreference(
+    @Request() req: AuthenticatedRequest,
+    @Body() body: CreatePreferenceDto,
+  ) {
+    const userId = req.user.userId;
+
+    const cart = await this.prisma.cart.findUnique({
+      where: { id: body.cartId },
+      include: {
+        items: { include: { product: true } },
+        coupon: true,
+      },
+    });
+
+    if (!cart || cart.userId !== userId) {
+      throw new BadRequestException('Carrito no encontrado o no autorizado');
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new BadRequestException('Usuario no encontrado');
+    }
+
+    const payment = await this.prisma.payment.create({
+      data: {
+        cartId: cart.id,
+        userId,
+        amount: cart.total,
+      },
+    });
+
+    const preference = await this.mpService.createPreference(
+      cart,
+      user,
+      payment.id,
+    );
+
+    return {
+      init_point: preference.init_point,
+      preference_id: preference.id,
+    };
+  }
+
+  @Post('webhook')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Webhook para recibir notificaciones de Mercado Pago',
+  })
+  async handleWebhook(@Body() body: any) {
+    const mpPaymentId = body?.data?.id || body?.id;
+    if (!mpPaymentId) return;
+
+    const paymentInfo = await this.mpService.getPaymentDetails(
+      mpPaymentId.toString(),
+    );
+
+    if (
+      !paymentInfo?.id ||
+      !paymentInfo.transaction_amount ||
+      paymentInfo.status !== 'approved' ||
+      !paymentInfo.external_reference
+    )
+      return;
+
+    const paymentId = parseInt(paymentInfo.external_reference, 10);
+    const payment = await this.prisma.payment.findUnique({
+      where: { id: paymentId },
+    });
+    if (!payment) return;
+
+    const alreadyExists = await this.prisma.paymentPart.findFirst({
+      where: {
+        paymentId,
+        transactionId: paymentInfo.id.toString(),
+      },
+    });
+
+    if (!alreadyExists) {
+      await this.prisma.$transaction([
+        this.prisma.payment.update({
+          where: { id: paymentId },
+          data: { status: 'COMPLETED' },
+        }),
+        this.prisma.cart.update({
+          where: { id: payment.cartId },
+          data: { status: 'PAID' },
+        }),
+        this.prisma.paymentPart.create({
+          data: {
+            paymentId,
+            method: 'MERCADO_PAGO',
+            amount: paymentInfo.transaction_amount,
+            transactionId: paymentInfo.id.toString(),
+          },
+        }),
+      ]);
+    }
+  }
+}

@@ -173,10 +173,18 @@ model PaymentPart {
   id            Int      @id @default(autoincrement())
   paymentId     Int
   payment       Payment  @relation(fields: [paymentId], references: [id])
-  method        String
+  method        PaymentMethod
   amount        Float
   transactionId String?
   proofUrl      String? 
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  MERCADO_PAGO
+  TARJETA
+  PAYPAL  
 }
 
 model Coupon {

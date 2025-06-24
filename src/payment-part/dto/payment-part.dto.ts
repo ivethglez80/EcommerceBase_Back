@@ -1,14 +1,15 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsInt, IsOptional, IsPositive, IsString, IsEnum } from 'class-validator';
+import { PaymentMethod } from 'src/common/enums/payment-method.enum';
 
 export class CreatePaymentPartDto {
   @ApiProperty()
   @IsInt()
   paymentId: number;
 
-  @ApiProperty()
-  @IsString()
-  method: string;
+  @ApiProperty({ enum: PaymentMethod })
+  @IsEnum(PaymentMethod)
+  method: PaymentMethod;
 
   @ApiProperty()
   @IsPositive()
@@ -26,10 +27,10 @@ export class CreatePaymentPartDto {
 }
 
 export class UpdatePaymentPartDto {
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, enum: PaymentMethod })
   @IsOptional()
-  @IsString()
-  method?: string;
+  @IsEnum(PaymentMethod)
+  method?: PaymentMethod;
 
   @ApiProperty({ required: false })
   @IsOptional()

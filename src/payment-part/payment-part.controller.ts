@@ -11,13 +11,18 @@ import {
   Request,
   UseInterceptors,
   UploadedFile,
+  BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 import { PaymentPartService } from './payment-part.service';
-import { CreatePaymentPartDto, UpdatePaymentPartDto } from './dto/payment-part.dto';
+import {
+  CreatePaymentPartDto,
+  UpdatePaymentPartDto,
+} from './dto/payment-part.dto';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PaymentMethod } from 'src/common/enums/payment-method.enum';
 
 @ApiTags('payment-parts')
 @ApiBearerAuth()
@@ -31,8 +36,17 @@ export class PaymentPartController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new payment part' })
-  create(@Body() dto: CreatePaymentPartDto) {
-    return this.service.create(dto);
+  create(@Body() body: CreatePaymentPartDto) {
+    const methodKey = body.method.toUpperCase() as keyof typeof PaymentMethod;
+
+    if (!PaymentMethod[methodKey]) {
+      throw new BadRequestException('Método de pago inválido');
+    }
+
+    return this.service.create({
+      ...body,
+      method: PaymentMethod[methodKey],
+    });
   }
 
   @Post('upload-proof')
@@ -40,24 +54,36 @@ export class PaymentPartController {
   @ApiOperation({ summary: 'Subir comprobante de pago y crear PaymentPart' })
   async uploadProof(
     @UploadedFile() file: Express.Multer.File,
-    @Body() body: {
+    @Body()
+    body: {
       paymentId: number;
       method: string;
       amount: number;
     },
     @Request() req,
   ) {
-    if (!file) throw new Error('No se subió ningún archivo');
-    const { url } = await this.cloudinaryService.uploadFile(file.buffer, 'payment_proofs');
+    if (!file) throw new BadRequestException('No se subió ningún archivo');
+
+    const methodKey = body.method.toUpperCase() as keyof typeof PaymentMethod;
+
+    if (!PaymentMethod[methodKey]) {
+      throw new BadRequestException('Método de pago inválido');
+    }
+
+    const { url } = await this.cloudinaryService.uploadFile(
+      file.buffer,
+      'payment_proofs',
+    );
+
     const newPaymentPart = await this.service.create({
       paymentId: Number(body.paymentId),
-      method: body.method,
+      method: PaymentMethod[methodKey],
       amount: Number(body.amount),
       proofUrl: url,
     });
+
     return newPaymentPart;
   }
-
 
   @Get()
   @ApiOperation({ summary: 'Get all payment parts' })
@@ -73,8 +99,16 @@ export class PaymentPartController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a payment part' })
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdatePaymentPartDto) {
-    return this.service.update(id, dto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdatePaymentPartDto,
+  ) {
+    const methodKey = dto.method?.toUpperCase() as keyof typeof PaymentMethod;
+
+    return this.service.update(id, {
+      ...dto,
+      method: dto.method ? PaymentMethod[methodKey] : undefined,
+    });
   }
 
   @Delete(':id')
@@ -82,6 +116,4 @@ export class PaymentPartController {
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.service.remove(id);
   }
-
-
 }

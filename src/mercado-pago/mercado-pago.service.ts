@@ -1,0 +1,67 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Payment, Preference } from 'mercadopago';
+import { Product, CartProduct, Coupon, Cart, User } from '@prisma/client';
+
+@Injectable()
+export class MercadoPagoService {
+  private readonly preferencesClient: Preference;
+  private readonly paymentClient: Payment;
+
+  constructor(private readonly config: ConfigService) {
+    const accessToken = this.config.get<string>('MP_ACCESS_TOKEN')!;
+    this.preferencesClient = new Preference({ accessToken });
+    this.paymentClient = new Payment({ accessToken });
+  }
+
+  async createPreference(
+    cart: Cart & {
+      items: (CartProduct & { product: Product })[];
+      coupon?: Coupon | null;
+    },
+    user: User,
+    paymentId: number,
+  ) {
+    const items = cart.items.map((item) => ({
+      id: item.product.id.toString(),
+      title: item.product.name,
+      quantity: item.quantity,
+      unit_price: item.product.price,
+      currency_id: 'ARS',
+    }));
+
+    const discount = cart.coupon?.amount || 0;
+    if (discount > 0) {
+      items.push({
+        id: 'discount',
+        title: 'Descuento aplicado',
+        quantity: 1,
+        unit_price: -discount,
+        currency_id: 'ARS',
+      });
+    }
+
+    const preference = await this.preferencesClient.create({
+      body: {
+        items,
+        payer: {
+          email: user.email,
+        },
+        back_urls: {
+          success: this.config.get<string>('MP_SUCCESS_URL'),
+          failure: this.config.get<string>('MP_FAILURE_URL'),
+          pending: this.config.get<string>('MP_PENDING_URL'),
+        },
+        notification_url: this.config.get<string>('MP_WEBHOOK_URL'),
+        external_reference: paymentId.toString(),
+      },
+    });
+
+    return preference;
+  }
+
+  async getPaymentDetails(mpPaymentId: string) {
+    const payment = await this.paymentClient.get({ id: mpPaymentId });
+    return payment;
+  }
+}

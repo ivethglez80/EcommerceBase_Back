@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaService } from './prisma/prisma.service';
@@ -22,11 +23,16 @@ import { UserModule } from './user/user.module';
 import { AddressModule } from './userAddress/address.module';
 import { FavoriteModule } from './favorite/favorite.module';
 
+import { MercadoPagoModule } from './mercado-pago/mercado-pago.module';
 
 
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+
     PrismaModule,
 
     AuthModule,
@@ -46,6 +52,8 @@ import { FavoriteModule } from './favorite/favorite.module';
     UserModule,
     AddressModule,
     FavoriteModule,
+
+    MercadoPagoModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

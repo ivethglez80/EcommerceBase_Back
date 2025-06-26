@@ -6,6 +6,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { DeliveryStatus } from '@prisma/client';
 
 @Injectable()
 export class CartService {
@@ -279,4 +280,53 @@ export class CartService {
       },
     });
   }
+  
+async getCartsByDeliveryStatus(statusArray: DeliveryStatus[]) {
+  return this.prisma.cart.findMany({
+    where: {
+      delivery: {
+        deliveryStatus: {
+          in: statusArray,
+        },
+      },
+    },
+    include: {
+      items: { include: { product: true } },
+      user: true,
+      delivery: true,
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+async getDigitalCompletedCarts() {
+  return this.prisma.cart.findMany({
+    where: {
+      payments: {
+        some: {
+          status: 'COMPLETED',
+        },
+      },
+      items: {
+        some: {
+          product: {
+            digital: true,
+          },
+        },
+      },
+    },
+    include: {
+      user: true,
+      items: {
+        include: {
+          product: true,
+        },
+      },
+      payments: true,
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+
 }

@@ -63,25 +63,20 @@ export class PaymentPartController {
     @Request() req,
   ) {
     if (!file) throw new BadRequestException('No se subió ningún archivo');
-
     const methodKey = body.method.toUpperCase() as keyof typeof PaymentMethod;
-
     if (!PaymentMethod[methodKey]) {
       throw new BadRequestException('Método de pago inválido');
     }
-
     const { url } = await this.cloudinaryService.uploadFile(
       file.buffer,
       'payment_proofs',
     );
-
     const newPaymentPart = await this.service.create({
       paymentId: Number(body.paymentId),
       method: PaymentMethod[methodKey],
       amount: Number(body.amount),
       proofUrl: url,
     });
-
     return newPaymentPart;
   }
 

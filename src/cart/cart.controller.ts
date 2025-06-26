@@ -21,6 +21,7 @@ import { ApplyCouponDto } from './dto/apply-coupon.dto';
 import { Roles } from 'src/auth/roles.decorator';
 import { Role } from '@prisma/client';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { DeliveryStatus } from '@prisma/client';
 
 @ApiTags('cart')
 @ApiBearerAuth()
@@ -37,7 +38,7 @@ export class CartController {
 
   @Post('add')
   @ApiOperation({ summary: 'Add product to cart or update quantity if exists' })
-  addToCart(@Request() req, @Body() dto: AddToCartDto) {    
+  addToCart(@Request() req, @Body() dto: AddToCartDto) {
     return this.cartService.addProduct(
       req.user.userId,
       dto.productId,
@@ -111,4 +112,29 @@ export class CartController {
 
     return this.cartService.getTopSellingProducts(startDate, endDate, order);
   }
+
+  @Get('delivery/status')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Get carts filtered by deliveryStatus' })
+  findByDeliveryStatus(@Query('statuses') statuses?: string) {
+    const defaultStatuses: DeliveryStatus[] = [
+      'PREPARING',
+      'READY_FOR_PICKUP',
+      'READY_FOR_SHIPMENT',
+      'IN_TRANSIT',
+    ];
+    const statusArray = statuses
+      ? (statuses.split(',') as DeliveryStatus[])
+      : defaultStatuses;
+
+    return this.cartService.getCartsByDeliveryStatus(statusArray);
+  }
+
+  @Get('digital/completed')
+@Roles(Role.ADMIN)
+@ApiOperation({ summary: 'Get carts with digital products and completed payments' })
+getDigitalCompletedCarts() {
+  return this.cartService.getDigitalCompletedCarts();
+}
+
 }

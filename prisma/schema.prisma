@@ -48,6 +48,10 @@ model Profile {
   bio       String? @db.Text
   phone     String?
   birthdate DateTime?
+  documentType   String?   
+  documentNumber String?
+  taxCategory    String?   
+  cuit           String?
 }
 
 model Address {
@@ -214,6 +218,8 @@ model Delivery {
   cartId           Int      @unique
   cart             Cart     @relation(fields: [cartId], references: [id])
   method           DeliveryMethod
+  addressId Int?
+  address          Address? @relation(fields: [addressId], references: [id])
   personName       String?
   personPhone      String?
   appName          String?
@@ -222,6 +228,7 @@ model Delivery {
   sentDate         DateTime?
   receivedDate     DateTime?
   deliveryStatus   DeliveryStatus?
+  shippingCost     Float?
 
   confirmationImgs DeliveryImage[]
 }
@@ -234,10 +241,12 @@ model DeliveryImage {
 }
 
 enum DeliveryMethod {
+  DIGITAL
   IN_STORE_PICKUP
   COURIER
   APP
   POSTAL
+  PAQAR
 }
 
 enum DeliveryStatus {

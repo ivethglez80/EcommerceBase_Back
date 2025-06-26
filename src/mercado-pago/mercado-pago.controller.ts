@@ -2,10 +2,12 @@ import {
   Body,
   Controller,
   Post,
+  Get,
   UseGuards,
   Request,
   HttpCode,
   BadRequestException,
+  Param,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -130,5 +132,36 @@ export class MercadoPagoController {
         }),
       ]);
     }
+  }
+
+  @Get('by-transaction/:mpPaymentId')
+  @ApiOperation({ summary: 'Obtener pago local usando ID de Mercado Pago' })
+  async getPaymentByMpId(@Param('mpPaymentId') mpId: string) {
+    const mpData = await this.mpService.getPaymentDetails(mpId);
+    if (!mpData.external_reference) {
+      throw new BadRequestException('external_reference no encontrado');
+    }
+    const internalId = parseInt(mpData.external_reference, 10);
+
+    const payment = await this.prisma.payment.findUnique({
+      where: { id: internalId },
+      include: {
+        paymentParts: true,
+        cart: {
+          include: { items: { include: { product: true } } },
+        },
+        user: true,
+      },
+    });
+
+    return payment;
+  }
+
+  @Get('update-from-transaction/:id')
+  @ApiOperation({
+    summary: 'Actualiza y retorna el estado de un pago desde MP',
+  })
+  async getByTransaction(@Param('id') mpId: string) {
+    return this.mpService.updatePaymentFromMP(mpId);
   }
 }

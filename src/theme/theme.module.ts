@@ -10,4 +10,4 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
   controllers: [ThemeController],
   providers: [ThemeService],
 })
-export class ProductModule {}
+export class ThemesModule {}

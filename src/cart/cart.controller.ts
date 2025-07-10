@@ -87,7 +87,7 @@ export class CartController {
   }
 
   @Get('all/user/:userId')
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.CUSTOMER)
   @ApiOperation({ summary: 'Get all carts of a specific user (admin only)' })
   getAllCartsByUser(@Param('userId', ParseIntPipe) userId: number) {
     return this.cartService.getAllCartsByUser(userId);

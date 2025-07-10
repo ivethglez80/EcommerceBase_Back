@@ -18,7 +18,7 @@ import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagg
 @ApiTags('product-images')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('products/:id/images')
+@Controller('product-images/:id/images')
 export class ProductImageController {
   constructor(private readonly service: ProductImageService) {}
 

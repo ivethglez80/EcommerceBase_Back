@@ -100,11 +100,15 @@ getFiltered(
   @Query('categoryId') categoryId: string,
   @Query('digital') digital: string,
   @Query('search') search: string,
+  @Query('eventId') eventId: string,
+  @Query('themeId') themeId: string,
 ) {
   return this.productService.findFiltered({
     categoryId: categoryId ? parseInt(categoryId) : undefined,
     digital: digital !== undefined ? digital === 'true' : undefined,
     search,
+    eventId: eventId ? parseInt(eventId) : undefined,
+    themeId: themeId ? parseInt(themeId) : undefined,
   });
 }
 

@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
-import { Product } from '@prisma/client';
+import { Product } from '@prisma/client'; 
 import { Express } from 'express';
 import { Prisma } from '@prisma/client';
 
@@ -30,12 +30,18 @@ export class ProductService {
         depth: dto.depth,
         productWeight: dto.productWeight,
         categoryId: dto.categoryId,
-        urlPreview: dto.urlPreview || null,
+        urlPreview: dto.urlPreview ?? null,
         stock: dto.stock ?? null,
+        eventId: dto.eventId ?? null, 
+        themeId: dto.themeId ?? null,
       },
+      include: {
+      event: true,
+      theme: true,
+    },
     });
     return product;
-  }
+  } 
 
   async findAll(): Promise<Product[]> {
     return this.prisma.product.findMany({
@@ -125,10 +131,14 @@ export class ProductService {
     categoryId?: number;
     digital?: boolean;
     search?: string;
+     eventId?: number;
+  themeId?: number;
   }): Promise<Product[]> {
-    const { categoryId, digital, search } = params;
+    const { categoryId, digital, search, eventId, themeId } = params;
     const where: Prisma.ProductWhereInput = {
       ...(categoryId ? { categoryId } : {}),
+      ...(eventId ? { eventId } : {}),
+      ...(themeId ? { themeId } : {}),
       ...(digital !== undefined ? { digital } : {}),
       ...(search
         ? {

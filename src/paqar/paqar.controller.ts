@@ -11,6 +11,8 @@ import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Roles } from 'src/auth/roles.decorator';
 import { Role } from '@prisma/client';
+import { Delivery_method, DeliveryStatus } from '@prisma/client';
+
 
 @ApiTags('paq-ar')
 @ApiBearerAuth()
@@ -60,8 +62,8 @@ export class PaqArController {
           },
         },
         delivery: {
-          method: 'PAQAR',
-          deliveryStatus: 'ORDER_RECEIVED',
+          method: Delivery_method.PAQAR,
+          deliveryStatus: DeliveryStatus.ORDER_RECEIVED,
         },
       },
       include: {

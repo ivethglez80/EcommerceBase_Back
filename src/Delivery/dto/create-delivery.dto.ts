@@ -1,12 +1,12 @@
 import { IsEnum, IsInt, IsOptional, IsString, IsDateString } from 'class-validator';
-import { DeliveryMethod, DeliveryStatus } from '@prisma/client';
+import { Delivery_method, DeliveryStatus } from '@prisma/client';
 
 export class CreateDeliveryDto {
   @IsInt()
   cartId: number;
 
-  @IsEnum(DeliveryMethod)
-  method: DeliveryMethod;
+  @IsEnum(Delivery_method)
+  method: Delivery_method;
 
   @IsOptional()
   @IsString()

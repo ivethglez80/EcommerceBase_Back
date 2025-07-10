@@ -10,4 +10,4 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
   controllers: [EventTypeController],
   providers: [EventTypeService],
 })
-export class ProductModule {}
+export class EventTypeModule {}

@@ -11,6 +11,7 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { CouponModule } from './coupon/coupon.module';
 import { DeliveryModule } from './Delivery/delivery.module';
 import { DeliveryImageModule } from './deliveryImage/delivery-image.module';
+import { EventType } from '@prisma/client';
 import { PaymentModule } from './payment/payment.module';
 import { PaymentPartModule } from './payment-part/payment-part.module';
 import { ProductModule } from './product/product.module';
@@ -19,11 +20,13 @@ import { ProductCategoryModule } from './product-category/product-category.modul
 import { ProductImageModule } from './product-image/product-image.module';
 import { ProfileModule } from './profile/profile.module';
 import { PublicSubscriptionModule } from './public-subscription/public-subscription.module';
+import { ThemesModule } from './theme/theme.module';
 import { UserModule } from './user/user.module';
 import { AddressModule } from './userAddress/address.module';
 import { FavoriteModule } from './favorite/favorite.module';
 
 import { MercadoPagoModule } from './mercado-pago/mercado-pago.module';
+import { EventTypeModule } from './eventType/eventtype.module';
 
 
 
@@ -41,6 +44,7 @@ import { MercadoPagoModule } from './mercado-pago/mercado-pago.module';
     CouponModule,
     DeliveryModule,
     DeliveryImageModule,
+    EventTypeModule,
     PaymentModule,
     PaymentPartModule,
     ProductModule,
@@ -49,6 +53,7 @@ import { MercadoPagoModule } from './mercado-pago/mercado-pago.module';
     ProductImageModule,
     ProfileModule,
     PublicSubscriptionModule,
+    ThemesModule,
     UserModule,
     AddressModule,
     FavoriteModule,

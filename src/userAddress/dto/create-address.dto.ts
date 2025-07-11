@@ -1,9 +1,7 @@
-import { IsInt, IsString } from 'class-validator';
+// dto/create-address.dto.ts
+import { IsString } from 'class-validator';
 
 export class CreateAddressDto {
-  @IsInt()
-  userId: number;
-
   @IsString()
   street: string;
 

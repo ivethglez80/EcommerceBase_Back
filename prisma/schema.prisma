@@ -29,13 +29,18 @@ model User {
 }
 
 model Profile {
-  id        Int       @id @default(autoincrement())
-  userId    Int       @unique
-  bio       String?   @db.Text
-  phone     String?
-  birthdate DateTime?
-  user      User      @relation(fields: [userId], references: [id])
+  id             Int       @id @default(autoincrement())
+  userId         Int       @unique
+  bio            String?   @db.Text
+  phone          String?
+  birthdate      DateTime?
+  documentType   String?
+  documentNumber String?
+  taxCategory    String?
+  cuit           String?
+  user           User      @relation(fields: [userId], references: [id])
 }
+
 
 model Address {
   id           Int    @id @default(autoincrement())

@@ -53,10 +53,6 @@ app.useGlobalPipes(
   }),
 );
   
-app.use((req, res, next) => {
-  console.log('🧪 Query sin procesar:', req.query, "type of query:", typeof(req.query));
-  next();
-});
 
 
   await app.listen(process.env.PORT ?? 3001);

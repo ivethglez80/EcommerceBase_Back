@@ -1,6 +1,15 @@
-
 import {
-  Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request, ParseIntPipe, ForbiddenException
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Request,
+  ParseIntPipe,
+  ForbiddenException,
 } from '@nestjs/common';
 import { ProfileService } from './profile.service';
 import { CreateProfileDto } from './dto/create-profile.dto';
@@ -18,8 +27,8 @@ export class ProfileController {
   @Post()
   @ApiOperation({ summary: 'Create profile' })
   create(@Body() dto: CreateProfileDto, @Request() req) {
-    const { id, role } = req.user;
-    return this.profileService.create(dto, id, role);
+    const { userId, role } = req.user;
+    return this.profileService.create(dto, userId, role);
   }
 
   @Get()
@@ -32,14 +41,19 @@ export class ProfileController {
   @Get(':id')
   @ApiOperation({ summary: 'Get one profile by ID' })
   findOne(@Param('id', ParseIntPipe) id: number, @Request() req) {
-    const { id: currentUserId, role } = req.user;
+    const { userId: currentUserId, role } = req.user;
     return this.profileService.findOne(id, currentUserId, role);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a profile by ID' })
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateProfileDto, @Request() req) {
-    const { id: currentUserId, role } = req.user;
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateProfileDto,
+    @Request() req,
+  ) {
+    const { userId: currentUserId, role } = req.user;
+    console.log('📦 Body recibido:', dto); 
     return this.profileService.update(id, dto, currentUserId, role);
   }
 
@@ -50,10 +64,9 @@ export class ProfileController {
   }
 
   @Get('user/:userId')
-@ApiOperation({ summary: 'Get profile by userId' })
-getByUserId(@Param('userId', ParseIntPipe) userId: number, @Request() req) {
-  const { id: currentUserId, role } = req.user;
-  return this.profileService.findByUserId(userId, currentUserId, role);
-}
-
+  @ApiOperation({ summary: 'Get profile by userId' })
+  getByUserId(@Param('userId', ParseIntPipe) userId: number, @Request() req) {
+    const { userId: currentUserId, role } = req.user;
+    return this.profileService.findByUserId(userId, currentUserId, role);
+  }
 }

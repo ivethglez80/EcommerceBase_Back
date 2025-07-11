@@ -1,4 +1,3 @@
-
 import { IsOptional, IsString, IsDateString, IsInt } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -21,4 +20,25 @@ export class CreateProfileDto {
   @IsOptional()
   @IsDateString()
   birthdate?: string;
+
+  // Fiscales 
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  documentType?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  documentNumber?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  taxCategory?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  cuit?: string;
 }

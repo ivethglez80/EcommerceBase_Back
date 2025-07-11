@@ -7,12 +7,18 @@ import { UpdateAddressDto } from './dto/update-address.dto';
 export class AddressService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(dto: CreateAddressDto, requesterId: number, role: string) {
-    if (role !== 'ADMIN' && dto.userId !== requesterId) {
-      throw new ForbiddenException();
-    }
-    return this.prisma.address.create({ data: dto });
+async create(dto: CreateAddressDto, userId: number) {
+  if (!userId) {
+    throw new ForbiddenException('No se pudo obtener el ID del usuario');
   }
+  return this.prisma.address.create({
+    data: {
+      ...dto,
+      userId, 
+    },
+  });
+}
+
 
   findAllByUser(userId: number) {
     return this.prisma.address.findMany({ where: { userId } });

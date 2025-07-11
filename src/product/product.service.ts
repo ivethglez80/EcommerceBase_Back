@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
-import { Product } from '@prisma/client'; 
+import { Product } from '@prisma/client';
 import { Express } from 'express';
 import { Prisma } from '@prisma/client';
 
@@ -32,23 +32,23 @@ export class ProductService {
         categoryId: dto.categoryId,
         urlPreview: dto.urlPreview ?? null,
         stock: dto.stock ?? null,
-        eventId: dto.eventId ?? null, 
+        eventId: dto.eventId ?? null,
         themeId: dto.themeId ?? null,
       },
       include: {
-      event: true,
-      theme: true,
-    },
+        event: true,
+        theme: true,
+      },
     });
     return product;
-  } 
+  }
 
   async findAll(): Promise<Product[]> {
     return this.prisma.product.findMany({
       include: {
         category: true,
         productImages: true,
-        event: true,      
+        event: true,
         theme: true,
       },
     });
@@ -60,7 +60,7 @@ export class ProductService {
       include: {
         category: true,
         productImages: true,
-        event: true,      
+        event: true,
         theme: true,
       },
     });
@@ -128,35 +128,38 @@ export class ProductService {
   }
 
   async findFiltered(params: {
-    categoryId?: number;
-    digital?: boolean;
-    search?: string;
-     eventId?: number;
+  categoryId?: number;
+  eventId?: number;
   themeId?: number;
-  }): Promise<Product[]> {
-    const { categoryId, digital, search, eventId, themeId } = params;
-    const where: Prisma.ProductWhereInput = {
-      ...(categoryId ? { categoryId } : {}),
-      ...(eventId ? { eventId } : {}),
-      ...(themeId ? { themeId } : {}),
-      ...(digital !== undefined ? { digital } : {}),
-      ...(search
-        ? {
-            name: {
-              contains: search,
-              mode: 'insensitive',
-            } as Prisma.StringFilter,
-          }
-        : {}),
-    };
-    return this.prisma.product.findMany({
-      where,
-      include: {
-        category: true,
-        productImages: true,
-        event: true,      
-        theme: true,
-      },
-    });
-  }
+  digital?: boolean;
+  search?: string;
+}) {
+  console.log('🔍 Filtros aplicados en el servicio:', params);
+
+  const { categoryId, eventId, themeId, digital, search } = params;
+
+  const where: Prisma.ProductWhereInput = {
+    ...(categoryId && { categoryId }),
+    ...(eventId && { eventId }),
+    ...(themeId && { themeId }),
+    ...(digital !== undefined && { digital }),
+    ...(search && {
+      name: {
+      contains: search,
+      
+    },
+    }),
+  };
+  return this.prisma.product.findMany({
+    where,
+    include: {
+      category: true,
+      productImages: true,
+      event: true,
+      theme: true,
+    },
+  });
+}
+
+
 }

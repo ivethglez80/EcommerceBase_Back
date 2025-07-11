@@ -3,6 +3,8 @@ import { AppModule } from './app.module';
 import * as cookieParser from 'cookie-parser';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
+
 
 
 async function bootstrap() {
@@ -32,13 +34,30 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 
-  app.useGlobalPipes(
+//   app.useGlobalPipes(
+//   new ValidationPipe({
+//     whitelist: true, 
+//     forbidNonWhitelisted: true, 
+//     transform: true, 
+//   }),
+// );
+app.useGlobalPipes(
   new ValidationPipe({
-    whitelist: true, 
-    forbidNonWhitelisted: true, 
-    transform: true, 
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+    exceptionFactory: (errors) => {
+      console.error('❌ Validación fallida:', errors);
+      return new BadRequestException('Error de validación personalizada');
+    },
   }),
 );
+  
+app.use((req, res, next) => {
+  console.log('🧪 Query sin procesar:', req.query, "type of query:", typeof(req.query));
+  next();
+});
+
 
   await app.listen(process.env.PORT ?? 3001);
 }

@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -13,11 +12,14 @@ import {
   ParseIntPipe,
   Request,
   ForbiddenException,
+  UsePipes,
+  ValidationPipe,
   Query,
 } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { FilterProductDto } from './dto/filter-product.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import {
@@ -33,25 +35,45 @@ import { Express } from 'express';
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
-@Post()
-@ApiOperation({ summary: 'Create a new product (admin only)' })
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
-create(
-  @Body() dto: CreateProductDto,
-  @Request() req,
-) {
-  if (req.user.role !== 'ADMIN') {
-    throw new ForbiddenException('Only admins can create products');
+  @Post()
+  @ApiOperation({ summary: 'Create a new product (admin only)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  create(@Body() dto: CreateProductDto, @Request() req) {
+    if (req.user.role !== 'ADMIN') {
+      throw new ForbiddenException('Only admins can create products');
+    }
+    return this.productService.create(dto);
   }
-  return this.productService.create(dto);
-}
-
 
   @Get()
   @ApiOperation({ summary: 'Get all products (public)' })
   findAll() {
     return this.productService.findAll();
+  }
+
+  @Get('filter')
+  async getFiltered(@Query() query: FilterProductDto) {
+    console.log('📦 Query recibida (validada):', query);
+    return this.productService.findFiltered({
+      categoryId: query.categoryId ? Number(query.categoryId) : undefined,
+      eventId: query.eventId ? Number(query.eventId) : undefined,
+      themeId: query.themeId ? Number(query.themeId) : undefined,
+      digital:
+        query.digital && query.digital !== 'all'
+          ? query.digital === 'true'
+          : undefined,
+      search:
+        query.search && query.search.trim() !== '' && query.search !== 'all'
+          ? query.search.trim()
+          : undefined,
+    });
+  }
+
+  @Get('with-favorites')
+  async getProductsWithFavoriteFlag(@Request() req) {
+    const userId = req.user.id;
+    return this.productService.getAllProductsWithFavoriteFlag(userId);
   }
 
   @Get(':id')
@@ -88,28 +110,4 @@ create(
     }
     return this.productService.remove(id);
   }
-
-   @Get('with-favorites')
-  async getProductsWithFavoriteFlag(@Request() req) {
-    const userId = req.user.id;
-    return this.productService.getAllProductsWithFavoriteFlag(userId);
-  }
-
-  @Get('filter')
-getFiltered(
-  @Query('categoryId') categoryId: string,
-  @Query('digital') digital: string,
-  @Query('search') search: string,
-  @Query('eventId') eventId: string,
-  @Query('themeId') themeId: string,
-) {
-  return this.productService.findFiltered({
-    categoryId: categoryId ? parseInt(categoryId) : undefined,
-    digital: digital !== undefined ? digital === 'true' : undefined,
-    search,
-    eventId: eventId ? parseInt(eventId) : undefined,
-    themeId: themeId ? parseInt(themeId) : undefined,
-  });
-}
-
 }

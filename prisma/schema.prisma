@@ -34,12 +34,26 @@ model Profile {
   bio            String?   @db.Text
   phone          String?
   birthdate      DateTime?
-  documentType   String?
+  documentType   DocumentType?
   documentNumber String?
-  taxCategory    String?
+  taxCategory    TaxCategory?
   cuit           String?
   user           User      @relation(fields: [userId], references: [id])
 }
+
+enum DocumentType {
+  DNI
+  CUIL
+  CUIT
+  OTRO
+}
+
+enum TaxCategory {
+  CONSUMIDOR_FINAL
+  RESPONSABLE_INSCRIPTO
+  OTRO
+}
+
 
 
 model Address {
@@ -251,6 +265,7 @@ enum CartStatus {
 }
 
 enum PaymentStatus {
+  REVIEW
   PENDING
   COMPLETED
   FAILED

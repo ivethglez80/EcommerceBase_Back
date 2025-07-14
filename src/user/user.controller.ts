@@ -72,18 +72,23 @@ export class UserController {
 
   @Patch(':id/password')
   @ApiOperation({ summary: 'Change user password (self or admin)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   changePassword(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ChangePasswordDto,
     @Request() req,
   ) {
-    if (req.user.role !== 'ADMIN' && req.user.id !== id) {
+    if (req.user.role !== 'ADMIN' && req.user.userId !== id) {
       throw new ForbiddenException('You can only change your own password');
     }
     return this.userService.changePassword(id, dto);
   }
 
   @Patch(':id/avatar')
+  @ApiOperation({ summary: 'Change user avatar (self or admin)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -103,7 +108,7 @@ export class UserController {
     @UploadedFile() file: Express.Multer.File,
     @Request() req,
   ) {
-    if (req.user.role !== 'ADMIN' && req.user.id !== id) {
+    if (req.user.role !== 'ADMIN' && req.user.userId  !== id) {
       throw new ForbiddenException('You can only update your own avatar');
     }
     return this.userService.updateAvatar(id, file);

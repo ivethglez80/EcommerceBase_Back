@@ -36,6 +36,19 @@ export class CartController {
     return this.cartService.createOrGetPendingCart(req.user.userId);
   }
 
+  @Get('pending/no-payments')
+@ApiOperation({ summary: 'Obtener carrito pendiente sin pagos para usuario logueado' })
+getPendingCartWithoutPayments(@Request() req) {
+  return this.cartService.getPendingCartWithoutPayments(req.user.userId);
+}
+
+@Get('pending/with-payments')
+@ApiOperation({ summary: 'Obtener carritos pendientes con pagos para usuario logueado' })
+getPendingCartsWithPayments(@Request() req) {
+  return this.cartService.getPendingCartsWithPayments(req.user.userId);
+}
+
+
   @Post('add')
   @ApiOperation({ summary: 'Add product to cart or update quantity if exists' })
   addToCart(@Request() req, @Body() dto: AddToCartDto) {

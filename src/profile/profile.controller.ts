@@ -27,7 +27,7 @@ export class ProfileController {
   @Post()
   @ApiOperation({ summary: 'Create profile' })
   create(@Body() dto: CreateProfileDto, @Request() req) {
-    const { userId, role } = req.user;
+    const { userId, role } = req.user;    
     return this.profileService.create(dto, userId, role);
   }
 

@@ -1,5 +1,18 @@
-import { IsOptional, IsString, IsDateString, IsInt } from 'class-validator';
+import { IsOptional, IsString, IsDateString, IsInt, IsEnum } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+
+export enum DocumentType {
+  DNI = 'DNI',
+  CUIL = 'CUIL',
+  CUIT = 'CUIT',
+  OTRO = 'OTRO',
+}
+
+export enum TaxCategory {
+  CONSUMIDOR_FINAL = 'CONSUMIDOR_FINAL',
+  RESPONSABLE_INSCRIPTO = 'RESPONSABLE_INSCRIPTO',
+  OTRO = 'OTRO',
+}
 
 export class CreateProfileDto {
   @ApiProperty()
@@ -21,21 +34,20 @@ export class CreateProfileDto {
   @IsDateString()
   birthdate?: string;
 
-  // Fiscales 
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, enum: DocumentType })
   @IsOptional()
-  @IsString()
-  documentType?: string;
+  @IsEnum(DocumentType)
+  documentType?: DocumentType;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
   documentNumber?: string;
 
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, enum: TaxCategory })
   @IsOptional()
-  @IsString()
-  taxCategory?: string;
+  @IsEnum(TaxCategory)
+  taxCategory?: TaxCategory;
 
   @ApiProperty({ required: false })
   @IsOptional()

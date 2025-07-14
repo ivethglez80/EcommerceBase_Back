@@ -68,20 +68,22 @@ export class UserService {
   }
 
   async updateAvatar(id: number, file: Express.Multer.File) {
-    const user = await this.prisma.user.findUnique({ where: { id } });
-    if (!user) throw new NotFoundException('User not found');
-    if (user.avatarImg?.includes('cloudinary.com')) {
-      await this.cloudinaryService.deleteFile(user.avatarImg);
-    }
-    const { url } = await this.cloudinaryService.uploadFile(
-      file.buffer,
-      'users/avatar',
-    );
-    return this.prisma.user.update({
-      where: { id },
-      data: { avatarImg: url },
-    });
+  const user = await this.prisma.user.findUnique({ where: { id } });
+  if (!user) throw new NotFoundException('User not found');
+  if (user.avatarImg?.includes('cloudinary.com')) {
+    await this.cloudinaryService.deleteFile(user.avatarImg);
   }
+  const { url } = await this.cloudinaryService.uploadFile(
+    file.buffer,
+    'users/avatar',
+  );
+  await this.prisma.user.update({
+    where: { id },
+    data: { avatarImg: url },
+  });
+  return { avatarImg: url }; 
+}
+
 
   async updateRole(id: number, dto: UpdateUserRoleDto, requesterRole: string) {
     if (requesterRole !== 'ADMIN') {

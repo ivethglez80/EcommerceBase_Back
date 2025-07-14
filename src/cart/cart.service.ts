@@ -13,35 +13,126 @@ export class CartService {
   constructor(private prisma: PrismaService) {}
 
   async createOrGetPendingCart(userId: number) {
-    const existing = await this.prisma.cart.findFirst({
-      where: {
-        userId,
-        status: 'PENDING',
+  const existing = await this.prisma.cart.findFirst({
+    where: {
+      userId,
+      status: 'PENDING',
+      payments: {
+        none: {},
       },
-      include: {
-        items: { include: { product: true } },
-      },
-    });
-    if (existing) {
-      return this.recalculateTotal(existing.id);
-    }
-    const created = await this.prisma.cart.create({
-      data: { userId },
-      include: {
-        items: {
-          include: {
-            product: {
-              include: {
-                category: true,
-                productImages: true,
-              },
+    },
+    include: {
+      items: {
+        include: {
+          product: {
+            include: {
+              category: true,
+              productImages: true,
             },
           },
         },
       },
-    });
-    return this.recalculateTotal(created.id);
+      payments: {
+        include: {
+          paymentParts: true,
+        },
+      },
+    },
+  });
+
+  if (existing) {
+    return this.recalculateTotal(existing.id);
   }
+  const created = await this.prisma.cart.create({
+    data: { userId },
+    include: {
+      items: {
+        include: {
+          product: {
+            include: {
+              category: true,
+              productImages: true,
+            },
+          },
+        },
+      },
+      payments: {
+        include: {
+          paymentParts: true,
+        },
+      },
+    },
+  });
+
+  return this.recalculateTotal(created.id);
+}
+
+
+  async getPendingCartWithoutPayments(userId: number) {
+  const cart = await this.prisma.cart.findFirst({
+    where: {
+      userId,
+      status: 'PENDING',
+      payments: {
+        none: {}, 
+      },
+    },
+    include: {
+      items: {
+        include: {
+          product: {
+            include: {
+              category: true,
+              productImages: true,
+            },
+          },
+        },
+      },
+      coupon: true,
+      payments: true,
+    },
+  });
+
+  if (!cart) {
+    throw new NotFoundException('No hay carrito pendiente sin pagos asociados');
+  }
+
+  return cart;
+}
+
+async getPendingCartsWithPayments(userId: number) {
+  const carts = await this.prisma.cart.findMany({
+    where: {
+      userId,
+      status: 'PENDING',
+      payments: {
+        some: {}, 
+      },
+    },
+    include: {
+      items: {
+        include: {
+          product: {
+            include: {
+              category: true,
+              productImages: true,
+            },
+          },
+        },
+      },
+      coupon: true,
+      payments: {
+        include: {
+          paymentParts: true,
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  return carts;
+}
+
 
   async addProduct(userId: number, productId: number, quantity: number) {
     const cart = await this.createOrGetPendingCart(userId);
@@ -97,50 +188,67 @@ export class CartService {
     return this.recalculateTotal(cart.id);
   }
 
-  async recalculateTotal(cartId: number) {
-    const cart = await this.prisma.cart.findUnique({
-      where: { id: cartId },
-      include: {
-        items: {
-          include: {
-            product: {
-              include: {
-                category: true,
-                productImages: true,
-              },
+ async recalculateTotal(cartId: number) {
+  const cart = await this.prisma.cart.findUnique({
+    where: { id: cartId },
+    include: {
+      items: {
+        include: {
+          product: {
+            include: {
+              category: true,
+              productImages: true,
             },
           },
         },
-        coupon: true,
       },
-    });
-    if (!cart) throw new NotFoundException('Cart not found');
-    const subtotal = cart.items.reduce(
-      (acc, item) => acc + item.product.price * item.quantity,
-      0,
-    );
-    let discount = 0;
-    if (cart.coupon && cart.coupon.active) {
-      if (cart.coupon.percent) {
-        discount = (subtotal * cart.coupon.percent) / 100;
-      } else if (cart.coupon.amount) {
-        discount = cart.coupon.amount;
-      }
+      coupon: true,
+    },
+  });
+  if (!cart) throw new NotFoundException('Cart not found');
+  const subtotal = cart.items.reduce(
+    (acc, item) => acc + item.product.price * item.quantity,
+    0,
+  );
+  let discount = 0;
+  if (cart.coupon && cart.coupon.active) {
+    if (cart.coupon.percent) {
+      discount = (subtotal * cart.coupon.percent) / 100;
+    } else if (cart.coupon.amount) {
+      discount = cart.coupon.amount;
     }
-    const total = Math.max(0, subtotal - discount);
-    await this.prisma.cart.update({
-      where: { id: cartId },
-      data: { total },
-    });
-    return {
-      id: cart.id,
-      items: cart.items,
-      coupon: cart.coupon,
-      subtotal,
-      discount,
-      total,
-    };
   }
+  const total = Math.max(0, subtotal - discount);
+  await this.prisma.cart.update({
+    where: { id: cartId },
+    data: { total },
+  });
+  const updatedCart = await this.prisma.cart.findUnique({
+    where: { id: cartId },
+    include: {
+      items: {
+        include: {
+          product: {
+            include: {
+              category: true,
+              productImages: true,
+            },
+          },
+        },
+      },
+      coupon: true,
+      payments: {
+        include: {
+          paymentParts: true,
+        },
+      },
+    },
+  });
+
+  if (!updatedCart) throw new NotFoundException('Cart not found after update');
+
+  return updatedCart;
+}
 
   async getCartByUser(userId: number) {
     return this.prisma.cart.findFirst({
@@ -280,53 +388,51 @@ export class CartService {
       },
     });
   }
-  
-async getCartsByDeliveryStatus(statusArray: DeliveryStatus[]) {
-  return this.prisma.cart.findMany({
-    where: {
-      delivery: {
-        deliveryStatus: {
-          in: statusArray,
-        },
-      },
-    },
-    include: {
-      items: { include: { product: true } },
-      user: true,
-      delivery: true,
-    },
-    orderBy: { createdAt: 'desc' },
-  });
-}
 
-async getDigitalCompletedCarts() {
-  return this.prisma.cart.findMany({
-    where: {
-      payments: {
-        some: {
-          status: 'COMPLETED',
-        },
-      },
-      items: {
-        some: {
-          product: {
-            digital: true,
+  async getCartsByDeliveryStatus(statusArray: DeliveryStatus[]) {
+    return this.prisma.cart.findMany({
+      where: {
+        delivery: {
+          deliveryStatus: {
+            in: statusArray,
           },
         },
       },
-    },
-    include: {
-      user: true,
-      items: {
-        include: {
-          product: true,
+      include: {
+        items: { include: { product: true } },
+        user: true,
+        delivery: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async getDigitalCompletedCarts() {
+    return this.prisma.cart.findMany({
+      where: {
+        payments: {
+          some: {
+            status: 'COMPLETED',
+          },
+        },
+        items: {
+          some: {
+            product: {
+              digital: true,
+            },
+          },
         },
       },
-      payments: true,
-    },
-    orderBy: { createdAt: 'desc' },
-  });
-}
-
-
+      include: {
+        user: true,
+        items: {
+          include: {
+            product: true,
+          },
+        },
+        payments: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
 }

@@ -44,4 +44,22 @@ export class DeliveryService {
       where: { id },
     });
   }
+
+ async assignAddress(deliveryId: number, addressId: number, userId: number, role: string) {
+  const address = await this.prisma.address.findUnique({
+    where: { id: addressId },
+  });
+  if (!address) {
+    throw new Error('Dirección no encontrada');
+  }
+  if (role !== 'ADMIN' && address.userId !== userId) {
+    throw new Error('No puedes asignar una dirección que no es tuya');
+  }
+  return this.prisma.delivery.update({
+    where: { id: deliveryId },
+    data: { addressId },
+  });
+}
+
+
 }

@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  ConflictException
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -33,39 +34,30 @@ export class UserService {
   }
 
   async update(
-    id: number,
-    dto: UpdateUserDto,
-    requesterId: number,
-    requesterRole: string,
-    file?: Express.Multer.File,
-  ) {
-    if (requesterRole !== 'ADMIN' && id !== requesterId) {
-      throw new ForbiddenException();
-    }
-    const user = await this.prisma.user.findUnique({ where: { id } });
-    if (!user) throw new NotFoundException('User not found');
-    let avatarImg = dto.avatarImg || user.avatarImg;
-    let avatarPublicId = user.avatarPublicId;
-    if (file) {
-      if (user.avatarPublicId) {
-        await this.cloudinaryService.deleteFile(user.avatarPublicId);
-      }
-      const { url, public_id } = await this.cloudinaryService.uploadFile(
-        file.buffer,
-        'users/avatars',
-      );
-      avatarImg = url;
-      avatarPublicId = public_id;
-    }
-    return this.prisma.user.update({
-      where: { id },
-      data: {
-        ...dto,
-        avatarImg,
-        avatarPublicId,
-      },
-    });
+  id: number,
+  dto: UpdateUserDto,
+  requesterId: number,
+  requesterRole: string,
+) {
+  if (requesterRole !== 'ADMIN' && id !== requesterId) {
+    throw new ForbiddenException('You can only update your own account');
   }
+  const user = await this.prisma.user.findUnique({ where: { id } });
+  if (!user) throw new NotFoundException('User not found');
+  if (dto.email && dto.email !== user.email) {
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+    if (existingUser) {
+      throw new ConflictException('Email is already in use');
+    }
+  }
+  return this.prisma.user.update({
+    where: { id },
+    data: dto,
+  });
+}
+
 
   async updateAvatar(id: number, file: Express.Multer.File) {
   const user = await this.prisma.user.findUnique({ where: { id } });

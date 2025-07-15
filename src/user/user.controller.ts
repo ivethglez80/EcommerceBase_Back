@@ -47,15 +47,12 @@ export class UserController {
   @ApiOperation({ summary: 'Update user data (self or admin)' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @UseInterceptors(FileInterceptor('file'))
-  @ApiConsumes('multipart/form-data')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateUserDto,
-    @UploadedFile() file: Express.Multer.File,
     @Request() req,
   ) {
-    return this.userService.update(id, dto, req.user.id, req.user.role, file);
+    return this.userService.update(id, dto, req.user.userId, req.user.role);
   }
 
   @Patch(':id/role')
@@ -108,7 +105,7 @@ export class UserController {
     @UploadedFile() file: Express.Multer.File,
     @Request() req,
   ) {
-    if (req.user.role !== 'ADMIN' && req.user.userId  !== id) {
+    if (req.user.role !== 'ADMIN' && req.user.userId !== id) {
       throw new ForbiddenException('You can only update your own avatar');
     }
     return this.userService.updateAvatar(id, file);

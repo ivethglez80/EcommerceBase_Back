@@ -8,10 +8,12 @@ import {
   Delete,
   UseGuards,
   ParseIntPipe,
+  Request,
 } from '@nestjs/common';
 import { DeliveryService } from './delivery.service';
 import { CreateDeliveryDto } from './dto/create-delivery.dto';
 import { UpdateDeliveryDto } from './dto/update-delivery.dto';
+import { AssignAddressDto } from './dto/assign-address.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -45,8 +47,26 @@ export class DeliveryController {
 
   @Patch(':id')
   @Roles(Role.ADMIN)
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateDeliveryDto) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateDeliveryDto,
+  ) {
     return this.deliveryService.update(id, dto);
+  }
+
+  @Patch(':id/assign-address')
+  @Roles(Role.ADMIN, Role.CUSTOMER)
+  assignAddressToDelivery(
+    @Param('id', ParseIntPipe) deliveryId: number,
+    @Body() dto: AssignAddressDto,
+    @Request() req,
+  ) {
+    return this.deliveryService.assignAddress(
+      deliveryId,
+      dto.addressId,
+      req.user.id,
+      req.user.role,
+    );
   }
 
   @Delete(':id')

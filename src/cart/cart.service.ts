@@ -126,10 +126,16 @@ async getPendingCartsWithPayments(userId: number) {
           paymentParts: true,
         },
       },
+      delivery: { 
+        include: {
+          confirmationImgs: true,
+          address: true,   
+        },
+      },
     },
     orderBy: { createdAt: 'desc' },
   });
-
+\
   return carts;
 }
 

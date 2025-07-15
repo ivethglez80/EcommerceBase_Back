@@ -69,7 +69,7 @@ model Address {
   observation  String @db.Text
   streetNumber String
   user         User   @relation(fields: [userId], references: [id])
-
+  deliveries   Delivery[] 
   @@index([userId], map: "Address_userId_fkey")
 }
 
@@ -227,6 +227,10 @@ model Delivery {
   trackingUrl      String?
   cart             Cart            @relation(fields: [cartId], references: [id])
   confirmationImgs DeliveryImage[]
+  addressId        Int?
+  address          Address?        @relation(fields: [addressId], references: [id])
+  @@index([cartId])
+  @@index([addressId])
 }
 
 model DeliveryImage {
@@ -280,6 +284,7 @@ enum PaymentMethod {
 }
 
 enum DeliveryStatus {
+  INITIAL
   ORDER_RECEIVED
   PREPARING
   READY_FOR_PICKUP

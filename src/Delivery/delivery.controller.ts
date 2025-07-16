@@ -28,9 +28,9 @@ export class DeliveryController {
   constructor(private readonly deliveryService: DeliveryService) {}
 
   @Post()
-  @Roles(Role.ADMIN)
-  create(@Body() dto: CreateDeliveryDto) {
-    return this.deliveryService.create(dto);
+  @Roles(Role.ADMIN, Role.CUSTOMER)
+  create(@Body() dto: CreateDeliveryDto, @Request() req) {
+    return this.deliveryService.create(dto, req.user.userId, req.user.role);
   }
 
   @Get()
@@ -64,7 +64,7 @@ export class DeliveryController {
     return this.deliveryService.assignAddress(
       deliveryId,
       dto.addressId,
-      req.user.id,
+      req.user.userId,
       req.user.role,
     );
   }

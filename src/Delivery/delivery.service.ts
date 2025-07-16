@@ -7,11 +7,31 @@ import { UpdateDeliveryDto } from './dto/update-delivery.dto';
 export class DeliveryService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(dto: CreateDeliveryDto) {
-    return this.prisma.delivery.create({
-      data: dto,
+  async create(dto: CreateDeliveryDto, userId: number, role: string) {
+  if (dto.addressId) {
+    const address = await this.prisma.address.findUnique({
+      where: { id: dto.addressId },
     });
+    if (!address) {
+      throw new Error('Dirección no encontrada');
+    }
+    if (role !== 'ADMIN' && address.userId !== userId) {
+      throw new Error('No puedes asignar una dirección que no es tuya');
+    }
   }
+
+  return this.prisma.delivery.create({
+    data: {
+      cartId: dto.cartId,
+      method: dto.method,
+      addressId: dto.addressId,
+      personName: dto.personName,
+      personPhone: dto.personPhone,
+      deliveryStatus: dto.deliveryStatus,
+    },
+  });
+}
+
 
   findAll() {
     return this.prisma.delivery.findMany({

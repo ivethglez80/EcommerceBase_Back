@@ -37,6 +37,12 @@ export class CartService {
           paymentParts: true,
         },
       },
+      delivery: {
+        include: {
+        confirmationImgs: true,
+        address: true,
+      },
+      },
     },
   });
 
@@ -90,6 +96,12 @@ export class CartService {
       },
       coupon: true,
       payments: true,
+       delivery: {
+        include: {
+        confirmationImgs: true,
+        address: true,
+      },
+      },
     },
   });
 
@@ -110,6 +122,13 @@ async getPendingCartsWithPayments(userId: number) {
       },
     },
     include: {
+       user: {
+        select: {
+          id: true,
+          email: true,
+          name: true,
+        },
+      },
       items: {
         include: {
           product: {
@@ -135,7 +154,7 @@ async getPendingCartsWithPayments(userId: number) {
     },
     orderBy: { createdAt: 'desc' },
   });
-\
+
   return carts;
 }
 

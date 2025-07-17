@@ -288,7 +288,7 @@ async getPendingCartsWithPayments(userId: number) {
   }
 
   async removeProduct(userId: number, productId: number) {
-    const cart = await this.getCartByUser(userId);
+    const cart = await this.getEditableCart(userId);
     if (!cart) throw new NotFoundException('No pending cart found');
     const item = await this.prisma.cartProduct.findFirst({
       where: {
@@ -302,7 +302,7 @@ async getPendingCartsWithPayments(userId: number) {
   }
 
   async updateQuantity(userId: number, productId: number, quantity: number) {
-    const cart = await this.getCartByUser(userId);
+    const cart = await this.getEditableCart(userId);
     if (!cart) throw new NotFoundException('No pending cart found');
 
     const item = await this.prisma.cartProduct.findFirst({
@@ -326,7 +326,7 @@ async getPendingCartsWithPayments(userId: number) {
   }
 
   async applyCouponToCart(userId: number, code: string) {
-    const cart = await this.getCartByUser(userId);
+    const cart = await this.getEditableCart(userId);
     if (!cart) throw new NotFoundException('No pending cart found');
     const coupon = await this.prisma.coupon.findUnique({
       where: { code },
@@ -342,7 +342,7 @@ async getPendingCartsWithPayments(userId: number) {
   }
 
   async removeCouponFromCart(userId: number) {
-    const cart = await this.getCartByUser(userId);
+    const cart = await this.getEditableCart(userId);
     if (!cart) throw new NotFoundException('No pending cart found');
 
     await this.prisma.cart.update({
@@ -460,4 +460,21 @@ async getPendingCartsWithPayments(userId: number) {
       orderBy: { createdAt: 'desc' },
     });
   }
+
+  async getEditableCart(userId: number) {
+  return this.prisma.cart.findFirst({
+    where: {
+      userId,
+      status: 'PENDING',
+      payments: {
+        none: {}, 
+      },
+    },
+    include: {
+      items: { include: { product: true } },
+      coupon: true,
+    },
+  });
+}
+
 }

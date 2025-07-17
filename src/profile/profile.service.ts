@@ -33,6 +33,8 @@ export class ProfileService {
   async update(id: number, dto: UpdateProfileDto, currentUserId: number, currentUserRole: string) {
     const profile = await this.prisma.profile.findUnique({ where: { id } });
     if (!profile) throw new NotFoundException();
+    console.log("currentuserrole:", currentUserRole);
+    
     if (currentUserRole !== 'ADMIN' && profile.userId !== currentUserId) {
       throw new ForbiddenException();
     }

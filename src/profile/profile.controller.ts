@@ -52,8 +52,7 @@ export class ProfileController {
     @Body() dto: UpdateProfileDto,
     @Request() req,
   ) {
-    const { userId: currentUserId, role } = req.user;
-    console.log('📦 Body recibido:', dto); 
+    const { userId: currentUserId, role } = req.user;    
     return this.profileService.update(id, dto, currentUserId, role);
   }
 

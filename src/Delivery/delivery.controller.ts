@@ -39,6 +39,12 @@ export class DeliveryController {
     return this.deliveryService.findAll();
   }
 
+  @Get('cart/:cartId')
+  @Roles(Role.ADMIN, Role.CUSTOMER)
+  findByCart(@Param('cartId', ParseIntPipe) cartId: number) {
+    return this.deliveryService.findByCartId(cartId);
+  }
+
   @Get(':id')
   @Roles(Role.ADMIN, Role.CUSTOMER)
   findOne(@Param('id', ParseIntPipe) id: number) {

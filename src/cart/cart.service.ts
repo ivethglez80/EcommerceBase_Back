@@ -477,4 +477,49 @@ async getPendingCartsWithPayments(userId: number) {
   });
 }
 
+async getCartById(cartId: number) {
+  const cart = await this.prisma.cart.findUnique({
+    where: { id: cartId },
+    include: {
+      user: {
+        select: {
+          id: true,
+          email: true,
+          name: true,
+        },
+      },
+      items: {
+        include: {
+          product: {
+            include: {
+              category: true,
+              productImages: true,
+            },
+          },
+        },
+      },
+      payments: {
+        include: {
+          paymentParts: true,
+        },
+      },
+      delivery: {
+        include: {
+          address: true,
+          confirmationImgs: true,
+        },
+      },
+      coupon: true,
+      refunds: true,
+    },
+  });
+
+  if (!cart) {
+    throw new NotFoundException(`No se encontró un carrito con ID ${cartId}`);
+  }
+
+  return cart;
+}
+
+
 }

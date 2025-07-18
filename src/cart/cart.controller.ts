@@ -37,17 +37,29 @@ export class CartController {
   }
 
   @Get('pending/no-payments')
-@ApiOperation({ summary: 'Obtener carrito pendiente sin pagos para usuario logueado' })
-getPendingCartWithoutPayments(@Request() req) {
-  return this.cartService.getPendingCartWithoutPayments(req.user.userId);
-}
+  @ApiOperation({
+    summary: 'Obtener carrito pendiente sin pagos para usuario logueado',
+  })
+  getPendingCartWithoutPayments(@Request() req) {
+    return this.cartService.getPendingCartWithoutPayments(req.user.userId);
+  }
 
-@Get('pending/with-payments')
-@ApiOperation({ summary: 'Obtener carritos pendientes con pagos para usuario logueado' })
-getPendingCartsWithPayments(@Request() req) {
-  return this.cartService.getPendingCartsWithPayments(req.user.userId);
-}
+  @Get('pending/with-payments')
+  @ApiOperation({
+    summary: 'Obtener carritos pendientes con pagos para usuario logueado',
+  })
+  getPendingCartsWithPayments(@Request() req) {
+    return this.cartService.getPendingCartsWithPayments(req.user.userId);
+  }
 
+  @Get(':cartId')
+  @Roles(Role.ADMIN)
+  @ApiOperation({
+    summary: 'Obtener carrito por ID con toda su información (Admin)',
+  })
+  getCartById(@Param('cartId', ParseIntPipe) cartId: number) {
+    return this.cartService.getCartById(cartId);
+  }
 
   @Post('add')
   @ApiOperation({ summary: 'Add product to cart or update quantity if exists' })
@@ -144,10 +156,11 @@ getPendingCartsWithPayments(@Request() req) {
   }
 
   @Get('digital/completed')
-@Roles(Role.ADMIN)
-@ApiOperation({ summary: 'Get carts with digital products and completed payments' })
-getDigitalCompletedCarts() {
-  return this.cartService.getDigitalCompletedCarts();
-}
-
+  @Roles(Role.ADMIN)
+  @ApiOperation({
+    summary: 'Get carts with digital products and completed payments',
+  })
+  getDigitalCompletedCarts() {
+    return this.cartService.getDigitalCompletedCarts();
+  }
 }

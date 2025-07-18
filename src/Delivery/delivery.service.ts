@@ -81,5 +81,15 @@ export class DeliveryService {
   });
 }
 
+async findByCartId(cartId: number) {
+  return this.prisma.delivery.findUnique({
+    where: { cartId },
+    include: {
+      confirmationImgs: true,
+      cart: true,
+    },
+  });
+}
+
 
 }

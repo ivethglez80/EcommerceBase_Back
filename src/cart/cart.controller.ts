@@ -18,6 +18,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags, ApiBody } from '@nestjs/swagger';
 import { AddToCartDto } from './dto/add-to-cart.dto';
 import { UpdateCartQtyDto } from './dto/update-cart-qty.dto';
 import { ApplyCouponDto } from './dto/apply-coupon.dto';
+import { TopProductsQueryDto } from './dto/top-products.dto';
 import { Roles } from 'src/auth/roles.decorator';
 import { Role } from '@prisma/client';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
@@ -36,6 +37,24 @@ export class CartController {
     return this.cartService.createOrGetPendingCart(req.user.userId);
   }
 
+  @Get('all')
+  @ApiOperation({ summary: 'Get all carts (admin only)' })
+  getAllCarts() {
+    return this.cartService.getAllCarts();
+  }
+
+  @Get('orders-to-send')
+  @ApiOperation({ summary: 'Get all carts (admin only)' })
+  getOrdersToSend() {
+    return this.cartService.getOrdersToSend();
+  }
+
+  @Get('digitals-to-send')
+  @ApiOperation({ summary: 'Get all carts (admin only)' })
+  getDigitalsToSend() {
+    return this.cartService.getDigitalsToSend();
+  }
+
   @Get('pending/no-payments')
   @ApiOperation({
     summary: 'Obtener carrito pendiente sin pagos para usuario logueado',
@@ -49,16 +68,24 @@ export class CartController {
     summary: 'Obtener carritos pendientes con pagos para usuario logueado',
   })
   getPendingCartsWithPayments(@Request() req) {
-    return this.cartService.getPendingCartsWithPayments(req.user.userId);
+    return this.cartService.getCompletedCartsWithPaymentReview(req.user.userId);
   }
 
   @Get(':cartId')
-  @Roles(Role.ADMIN)
   @ApiOperation({
     summary: 'Obtener carrito por ID con toda su información (Admin)',
   })
   getCartById(@Param('cartId', ParseIntPipe) cartId: number) {
     return this.cartService.getCartById(cartId);
+  }
+
+  @Get('completed-delivered-with-payments-no-refunds')
+  @ApiOperation({
+    summary:
+      'Get carts with status COMPLETED, delivery DELIVERED, payments COMPLETED, and no refunds',
+  })
+  async getCompletedDeliveredCarts() {
+    return this.cartService.findCompletedDeliveredWithPaymentsNoRefunds();
   }
 
   @Post('add')
@@ -77,7 +104,7 @@ export class CartController {
     @Request() req,
     @Param('productId', ParseIntPipe) productId: number,
   ) {
-    return this.cartService.removeProduct(req.user.id, productId);
+    return this.cartService.removeProduct(req.user.userId, productId);
   }
 
   @Patch('update-qty')
@@ -92,54 +119,38 @@ export class CartController {
   }
 
   @Patch('apply-coupon')
-  @Roles(Role.ADMIN, Role.CUSTOMER)
   applyCoupon(@Body() dto: ApplyCouponDto, @Request() req) {
     return this.cartService.applyCouponToCart(req.user.id, dto.code);
   }
 
   @Patch('remove-coupon')
-  @Roles(Role.ADMIN, Role.CUSTOMER)
   @ApiOperation({ summary: 'Remove applied coupon from cart' })
   removeCoupon(@Request() req) {
     return this.cartService.removeCouponFromCart(req.user.id);
   }
 
   @Get('user/:userId')
-  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Get pending cart of a specific user (admin only)' })
   getCartByUser(@Param('userId', ParseIntPipe) userId: number) {
     return this.cartService.getPendingCartByUserId(userId);
   }
 
   @Get('all/user/:userId')
-  @Roles(Role.ADMIN, Role.CUSTOMER)
   @ApiOperation({ summary: 'Get all carts of a specific user (admin only)' })
   getAllCartsByUser(@Param('userId', ParseIntPipe) userId: number) {
     return this.cartService.getAllCartsByUser(userId);
   }
 
   @Get('top-products')
-  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Get top selling products by date range' })
-  getTopSellingProducts(
-    @Query('start') start: string,
-    @Query('end') end: string,
-    @Query('order') order: 'asc' | 'desc' = 'desc',
-  ) {
-    if (!start || !end) {
-      throw new BadRequestException(
-        'start and end query parameters are required',
-      );
-    }
-
+  getTopSellingProducts(@Query() query: TopProductsQueryDto) {
+    const { start, end, order } = query;
     const startDate = new Date(start);
     const endDate = new Date(end);
-
     return this.cartService.getTopSellingProducts(startDate, endDate, order);
   }
 
   @Get('delivery/status')
-  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Get carts filtered by deliveryStatus' })
   findByDeliveryStatus(@Query('statuses') statuses?: string) {
     const defaultStatuses: DeliveryStatus[] = [
@@ -156,7 +167,6 @@ export class CartController {
   }
 
   @Get('digital/completed')
-  @Roles(Role.ADMIN)
   @ApiOperation({
     summary: 'Get carts with digital products and completed payments',
   })

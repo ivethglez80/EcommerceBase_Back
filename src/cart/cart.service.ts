@@ -112,17 +112,19 @@ export class CartService {
   return cart;
 }
 
-async getPendingCartsWithPayments(userId: number) {
+async getCompletedCartsWithPaymentReview(userId: number) {
   const carts = await this.prisma.cart.findMany({
     where: {
       userId,
-      status: 'PENDING',
+      status: 'COMPLETED',
       payments: {
-        some: {}, 
+        some: {
+          status: 'REVIEW',
+        },
       },
     },
     include: {
-       user: {
+      user: {
         select: {
           id: true,
           email: true,
@@ -145,10 +147,10 @@ async getPendingCartsWithPayments(userId: number) {
           paymentParts: true,
         },
       },
-      delivery: { 
+      delivery: {
         include: {
           confirmationImgs: true,
-          address: true,   
+          address: true,
         },
       },
     },
@@ -157,6 +159,7 @@ async getPendingCartsWithPayments(userId: number) {
 
   return carts;
 }
+
 
 
   async addProduct(userId: number, productId: number, quantity: number) {
@@ -391,28 +394,52 @@ async getPendingCartsWithPayments(userId: number) {
     });
   }
 
-  async getTopSellingProducts(start: Date, end: Date, order: 'asc' | 'desc') {
-    return this.prisma.cartProduct.groupBy({
-      by: ['productId'],
-      where: {
-        cart: {
-          createdAt: {
-            gte: start,
-            lte: end,
-          },
-          status: 'COMPLETED',
+
+
+async getTopSellingProducts(start: Date, end: Date, order: 'asc' | 'desc') {
+  const grouped = await this.prisma.cartProduct.groupBy({
+    by: ['productId'],
+    where: {
+      cart: {
+        createdAt: {
+          gte: start,
+          lte: end,
         },
+        status: 'COMPLETED',
       },
+    },
+    _sum: {
+      quantity: true,
+    },
+    orderBy: {
       _sum: {
-        quantity: true,
+        quantity: order,
       },
-      orderBy: {
-        _sum: {
-          quantity: order,
-        },
+    },
+  });
+  const productIds = grouped.map((item) => item.productId);
+  const products = await this.prisma.product.findMany({
+    where: { id: { in: productIds } },
+    include: {
+      productImages: {
+        take: 1,
+        orderBy: { id: 'asc' }, 
       },
-    });
-  }
+    },
+  });
+  return grouped.map((item) => {
+    const product = products.find((p) => p.id === item.productId);
+    return {
+      productId: item.productId,
+      quantity: item._sum.quantity || 0,
+      name: product?.name || '',
+      price: product?.price || 0,
+      digital: product?.digital || false,
+      image: product?.productImages[0]?.url || null,
+    };
+  });
+}
+
 
   async getCartsByDeliveryStatus(statusArray: DeliveryStatus[]) {
     return this.prisma.cart.findMany({
@@ -558,6 +585,172 @@ async updateCartStatus(cartId: number) {
     });
   }
 }
+
+async findCompletedDeliveredWithPaymentsNoRefunds() {
+  return this.prisma.cart.findMany({
+    where: {
+      status: 'COMPLETED',
+      delivery: {
+        deliveryStatus: 'DELIVERED',
+      },
+      payments: {
+        some: {
+          status: 'COMPLETED',
+        },
+      },
+      refunds: {
+        none: {}, 
+      },
+    },
+    include: {
+      user: true,
+      items: {
+        include: { product: true },
+      },
+      delivery: true,
+      payments: true,
+    },
+  });
+}
+
+async getOrdersToSend() {
+  try {
+    const carts = await this.prisma.cart.findMany({
+      where: {
+        status: 'COMPLETED',
+        payments: {
+          some: {
+            status: 'COMPLETED',
+          },
+        },
+        delivery: {
+          is: {
+            deliveryStatus: 'ORDER_RECEIVED',
+          },
+        },
+      },
+      include: {
+        items: {
+          include: {
+            product: {
+              include: {
+                category: true,
+                productImages: true,
+              },
+            },
+          },
+        },
+        payments: {
+          include: {
+            paymentParts: true,
+          },
+        },
+        delivery: {
+          include: {
+            confirmationImgs: true,
+            address: true,
+          },
+        },
+      },
+    });
+    console.log(`[getAllCarts] Found ${carts.length} carts`);
+    return carts;
+  } catch (error) {
+    console.error('[getAllCarts] Error fetching carts:', error);
+    throw error;
+  }
+}
+
+async getDigitalsToSend() {
+  try {
+    const carts = await this.prisma.cart.findMany({
+      where: {
+        status: 'COMPLETED',
+        payments: {
+          some: {
+            status: 'COMPLETED',
+          },
+        },
+        delivery: {
+          is: {
+            deliveryStatus: 'ORDER_RECEIVED',
+            deliveryDigital: true, 
+          },
+        },
+      },
+      include: {
+        items: {
+          include: {
+            product: {
+              include: {
+                category: true,
+                productImages: true,
+              },
+            },
+          },
+        },
+        payments: {
+          include: {
+            paymentParts: true,
+          },
+        },
+        delivery: {
+          include: {
+            confirmationImgs: true,
+            address: true,
+          },
+        },
+      },
+    });
+    console.log(`[getAllCarts] Found ${carts.length} carts`);
+    return carts;
+  } catch (error) {
+    console.error('[getAllCarts] Error fetching carts:', error);
+    throw error;
+  }
+}
+
+
+async getAllCarts() {
+  try {
+    const carts = await this.prisma.cart.findMany({      
+      include: {
+        user: true,
+        items: {
+          include: {
+            product: {
+              include: {
+                category: true,
+                productImages: true,
+              },
+            },
+          },
+        },
+        payments: {
+          include: {
+            paymentParts: true,
+          },
+        },
+        delivery: {
+          include: {
+            confirmationImgs: true,
+            address: true,
+          },
+        },
+        refunds: {         
+          include: {
+            product: true,
+            user: true,
+          },
+        },
+      },
+    });    
+    return carts;
+  } catch (error) {    
+    throw error;
+  }
+}
+
 
 
 

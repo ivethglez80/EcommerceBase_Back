@@ -71,6 +71,7 @@ export class AuthController {
     return {
       message: 'Login successful',
       user,
+      token,
     };
   }
 

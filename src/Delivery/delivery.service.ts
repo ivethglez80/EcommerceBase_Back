@@ -13,18 +13,24 @@ export class DeliveryService {
   ) {}
 
   async create(dto: CreateDeliveryDto, userId: number, role: string) {
-    if (dto.addressId) {
-      const address = await this.prisma.address.findUnique({
-        where: { id: dto.addressId },
-      });
-      if (!address) throw new Error('Dirección no encontrada');
-      if (role !== 'ADMIN' && address.userId !== userId) {
-        throw new Error('No puedes asignar una dirección que no es tuya');
-      }
+  if (dto.addressId) {
+    const address = await this.prisma.address.findUnique({
+      where: { id: dto.addressId },
+    });
+    if (!address) throw new Error('Dirección no encontrada');
+    if (role !== 'ADMIN' && address.userId !== userId) {
+      throw new Error('No puedes asignar una dirección que no es tuya');
     }
-    const delivery = await this.prisma.delivery.create({
+  }
+  const existingDelivery = await this.prisma.delivery.findUnique({
+    where: {
+      cartId: dto.cartId,
+    },
+  });
+  if (existingDelivery) {
+    const updatedDelivery = await this.prisma.delivery.update({
+      where: { cartId: dto.cartId },
       data: {
-        cartId: dto.cartId,
         method: dto.method,
         addressId: dto.addressId,
         personName: dto.personName,
@@ -34,9 +40,24 @@ export class DeliveryService {
         digitalUrl: dto.digitalUrl,
       },
     });
-    await this.cartService.updateCartStatus(dto.cartId);
-    return delivery;
+    return updatedDelivery;
   }
+  const delivery = await this.prisma.delivery.create({
+    data: {
+      cartId: dto.cartId,
+      method: dto.method,
+      addressId: dto.addressId,
+      personName: dto.personName,
+      personPhone: dto.personPhone,
+      deliveryStatus: dto.deliveryStatus,
+      deliveryDigital: dto.deliveryDigital ?? false,
+      digitalUrl: dto.digitalUrl,
+    },
+  });
+  await this.cartService.updateCartStatus(dto.cartId);
+  return delivery;
+}
+
 
   findAll() {
     return this.prisma.delivery.findMany({

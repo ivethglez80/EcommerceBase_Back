@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
+import { v2 as cloudinary } from 'cloudinary';
 import { Readable } from 'stream';
+import { fileTypeFromBuffer } from 'file-type';
 
 @Injectable()
 export class CloudinaryService {
@@ -16,13 +17,24 @@ export class CloudinaryService {
 
   async uploadFile(
     buffer: Buffer,
-    folder = 'products',
+    originalName: string, 
+    folder = 'uploads',
   ): Promise<{ url: string; public_id: string }> {
+    const type = await fileTypeFromBuffer(buffer);
+    const mime = type?.mime || 'application/octet-stream';
+
+    const isImage = mime.startsWith('image/');
+    const extension = type?.ext || originalName.split('.').pop();
+    const nameWithoutExt = originalName.replace(/\.[^/.]+$/, '');
+
+    const public_id = `${folder}/${nameWithoutExt}.${extension}`;
+
     return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
           folder,
-          resource_type: 'raw',
+          public_id,
+          resource_type: 'auto',
         },
         (error, result) => {
           if (error || !result)
@@ -36,12 +48,14 @@ export class CloudinaryService {
           });
         },
       );
+
       const readable = new Readable();
       readable.push(buffer);
       readable.push(null);
       readable.pipe(uploadStream);
     });
   }
+
 
   async deleteFile(publicId: string): Promise<void> {
     await cloudinary.uploader.destroy(publicId);

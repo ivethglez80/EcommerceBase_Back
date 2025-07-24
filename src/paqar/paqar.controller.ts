@@ -55,7 +55,7 @@ export class PaqArController {
   async getPendingPaqArDeliveries() {
     return this.prisma.cart.findMany({
       where: {
-        status: 'PAID',
+        status: 'COMPLETED',
         payments: {
           some: {
             status: 'COMPLETED',

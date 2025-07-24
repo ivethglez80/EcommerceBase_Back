@@ -75,6 +75,21 @@ export class DeliveryController {
     );
   }
 
+  @Patch(':id/mark-digital')
+  @Roles(Role.ADMIN)
+  markAsDigital(@Param('id', ParseIntPipe) id: number) {
+    return this.deliveryService.markAsDigital(id);
+  }
+
+  @Patch(':id/set-digital-url')
+  @Roles(Role.ADMIN)
+  setDigitalUrl(
+    @Param('id', ParseIntPipe) id: number,
+    @Body('url') url: string,
+  ) {
+    return this.deliveryService.setDigitalUrl(id, url);
+  }
+
   @Delete(':id')
   @Roles(Role.ADMIN)
   remove(@Param('id', ParseIntPipe) id: number) {

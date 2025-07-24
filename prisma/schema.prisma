@@ -224,6 +224,8 @@ model Delivery {
   sentDate         DateTime?
   receivedDate     DateTime?
   deliveryStatus   DeliveryStatus?
+  deliveryDigital  Boolean? @default(false)
+  digitalUrl       String?
   trackingUrl      String?
   cart             Cart            @relation(fields: [cartId], references: [id])
   confirmationImgs DeliveryImage[]
@@ -262,9 +264,7 @@ enum Role {
 
 enum CartStatus {
   PENDING
-  PAID
-  PARTIALLY_REFUNDED
-  REFUNDED
+  COMPLETED    
   CANCELLED
 }
 
@@ -300,4 +300,5 @@ enum Delivery_method {
   APP
   POSTAL
   PAQAR 
+  DIGITAL
 }

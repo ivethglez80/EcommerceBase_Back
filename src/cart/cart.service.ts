@@ -400,7 +400,7 @@ async getPendingCartsWithPayments(userId: number) {
             gte: start,
             lte: end,
           },
-          status: 'PAID',
+          status: 'COMPLETED',
         },
       },
       _sum: {
@@ -520,6 +520,45 @@ async getCartById(cartId: number) {
 
   return cart;
 }
+
+
+
+async updateCartStatus(cartId: number) {
+  const cart = await this.prisma.cart.findUnique({
+    where: { id: cartId },
+    include: {
+      payments: true,
+      delivery: true,
+      refunds: true,
+    },
+  });
+  if (!cart) throw new NotFoundException('Cart not found');
+  const isPaid = cart.payments.some(p => p.status === 'COMPLETED');
+  const isReview = cart.payments.some(p => p.status === 'REVIEW');
+  const isFailed = cart.payments.some(p => p.status === 'FAILED');
+  const isPendingPayment = cart.payments.some(p => p.status === 'PENDING');
+  const isDelivered = cart.delivery?.deliveryStatus === 'DELIVERED';
+  const isRejected = cart.delivery?.deliveryStatus === 'REJECTED';
+  const totalRefunded = cart.refunds.reduce((sum, r) => sum + r.amount, 0);
+  const isTotalRefund = totalRefunded >= cart.total;
+  let newStatus = cart.status;
+  if (isFailed && isRejected) {
+    newStatus = 'CANCELLED';
+  } else if (isPaid && isTotalRefund && isRejected) {
+    newStatus = 'CANCELLED';
+  } else if (isPaid && isDelivered) {
+    newStatus = 'COMPLETED';
+  } else if (isPendingPayment || isReview || (isPaid && !isDelivered && !isRejected)) {
+    newStatus = 'PENDING';
+  }
+  if (newStatus !== cart.status) {
+    await this.prisma.cart.update({
+      where: { id: cartId },
+      data: { status: newStatus },
+    });
+  }
+}
+
 
 
 }

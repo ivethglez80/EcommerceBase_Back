@@ -83,10 +83,10 @@ export class PaymentPartService {
       }
       return sum + payment.amount;
     }, 0);
-    if (totalPaid >= cart.total && cart.status !== 'PAID') {
+    if (totalPaid >= cart.total && cart.status !== 'COMPLETED') {
       await this.prisma.cart.update({
         where: { id: cartId },
-        data: { status: 'PAID' },
+        data: { status: 'COMPLETED' },
       });
     }
   }

@@ -37,4 +37,9 @@ export class UpdatePaymentDto {
   @IsOptional()
   @IsInt()
   couponId?: number;
+
+  @ApiProperty({ required: false, enum: PaymentStatus })
+  @IsOptional()
+  @IsEnum(PaymentStatus)
+  status?: PaymentStatus;
 }

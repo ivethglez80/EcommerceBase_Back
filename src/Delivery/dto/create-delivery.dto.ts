@@ -3,7 +3,9 @@ import {
   IsInt, 
   IsOptional, 
   IsString, 
-  IsDateString 
+  IsDateString, 
+  IsBoolean, 
+  IsUrl 
 } from 'class-validator';
 import { Delivery_method, DeliveryStatus } from '@prisma/client';
 
@@ -45,4 +47,12 @@ export class CreateDeliveryDto {
   @IsOptional()
   @IsEnum(DeliveryStatus)
   deliveryStatus?: DeliveryStatus;
+
+  @IsOptional()
+  @IsBoolean()
+  deliveryDigital?: boolean;
+
+  @IsOptional()
+  @IsUrl()
+  digitalUrl?: string;
 }

@@ -120,7 +120,7 @@ export class MercadoPagoController {
         }),
         this.prisma.cart.update({
           where: { id: payment.cartId },
-          data: { status: 'PAID' },
+          data: { status: 'COMPLETED' },
         }),
         this.prisma.paymentPart.create({
           data: {

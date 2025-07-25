@@ -1,13 +1,7 @@
-
-import { IsDateString, IsIn } from 'class-validator';
+import { IsOptional, IsIn } from 'class-validator';
 
 export class TopProductsQueryDto {
-  @IsDateString()
-  start: string;
-
-  @IsDateString()
-  end: string;
-
+  @IsOptional()
   @IsIn(['asc', 'desc'])
-  order: 'asc' | 'desc';
+  order?: 'asc' | 'desc';
 }

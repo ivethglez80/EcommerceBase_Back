@@ -76,17 +76,14 @@ async remove(id: number) {
     });
   }
 
-  async getRefundsByDateRange(start: Date, end: Date, order: 'asc' | 'desc') {
+  async getRefundsByDateRange(start: Date, end: Date) {
     return this.prisma.refund.findMany({
       where: {
         createdAt: {
           gte: start,
           lte: end,
         },
-      },
-      orderBy: {
-        createdAt: order,
-      },
+      },      
       include: {
         user: {
           select: {

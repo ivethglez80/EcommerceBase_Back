@@ -160,6 +160,52 @@ async getCompletedCartsWithPaymentReview(userId: number) {
   return carts;
 }
 
+async getAllCartsWithPaymentReview() {
+  const carts = await this.prisma.cart.findMany({
+    where: {
+      payments: {
+        some: {
+          status: 'REVIEW',
+        },
+      },
+    },
+    include: {
+      user: {
+        select: {
+          id: true,
+          email: true,
+          name: true,
+        },
+      },
+      items: {
+        include: {
+          product: {
+            include: {
+              category: true,
+              productImages: true,
+            },
+          },
+        },
+      },
+      coupon: true,
+      payments: {
+        include: {
+          paymentParts: true,
+        },
+      },
+      delivery: {
+        include: {
+          confirmationImgs: true,
+          address: true,
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+  return carts;
+}
+
+
 
 
   async addProduct(userId: number, productId: number, quantity: number) {
@@ -396,16 +442,20 @@ async getCompletedCartsWithPaymentReview(userId: number) {
 
 
 
-async getTopSellingProducts(start: Date, end: Date, order: 'asc' | 'desc') {
+async getTopSellingProducts() {
   const grouped = await this.prisma.cartProduct.groupBy({
     by: ['productId'],
     where: {
       cart: {
-        createdAt: {
-          gte: start,
-          lte: end,
-        },
         status: 'COMPLETED',
+        payments: {
+          some: {
+            status: 'COMPLETED',
+          },
+        },
+        delivery: {
+          deliveryStatus: 'DELIVERED',
+        },
       },
     },
     _sum: {
@@ -413,9 +463,10 @@ async getTopSellingProducts(start: Date, end: Date, order: 'asc' | 'desc') {
     },
     orderBy: {
       _sum: {
-        quantity: order,
+        quantity: 'desc', 
       },
     },
+    take: 20,
   });
   const productIds = grouped.map((item) => item.productId);
   const products = await this.prisma.product.findMany({
@@ -423,7 +474,7 @@ async getTopSellingProducts(start: Date, end: Date, order: 'asc' | 'desc') {
     include: {
       productImages: {
         take: 1,
-        orderBy: { id: 'asc' }, 
+        orderBy: { id: 'asc' },
       },
     },
   });
@@ -439,6 +490,9 @@ async getTopSellingProducts(start: Date, end: Date, order: 'asc' | 'desc') {
     };
   });
 }
+
+
+
 
 
   async getCartsByDeliveryStatus(statusArray: DeliveryStatus[]) {
@@ -540,11 +594,9 @@ async getCartById(cartId: number) {
       refunds: true,
     },
   });
-
   if (!cart) {
     throw new NotFoundException(`No se encontró un carrito con ID ${cartId}`);
   }
-
   return cart;
 }
 

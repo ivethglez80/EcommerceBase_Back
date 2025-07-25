@@ -4,7 +4,7 @@ import * as cookieParser from 'cookie-parser';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import { BadRequestException } from '@nestjs/common';
-
+import 'reflect-metadata';
 
 
 async function bootstrap() {

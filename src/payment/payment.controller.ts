@@ -60,7 +60,7 @@ export class PaymentController {
     return this.paymentService.findByCart(cartId);
   }
 
-  @Get('range')
+  @Get('reporte/range')
   @ApiOperation({ summary: 'Get payments by date range' })
   getPaymentsByDateRange(
     @Query('start') start: string,

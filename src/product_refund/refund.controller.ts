@@ -39,26 +39,15 @@ export class RefundController {
     return this.refundService.findAll();
   }
 
-   @Get('range')
+   @Get('reporte/range')
   @Roles(Role.ADMIN)
   async getRefundsByDateRange(
-    @Query('start') start: string,
-    @Query('end') end: string,
-    @Query('order') order: 'asc' | 'desc' = 'desc',
+   @Query('start') start: string,
+   @Query('end') end: string,
   ) {
     const startDate = new Date(start);
     const endDate = new Date(end);
-    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
-      throw new BadRequestException(
-        'Formato de fecha inválido. Use YYYY-MM-DD',
-      );
-    }
-    if (startDate > endDate) {
-      throw new BadRequestException(
-        'La fecha de inicio no puede ser mayor a la fecha final',
-      );
-    }
-    return this.refundService.getRefundsByDateRange(startDate, endDate, order);
+    return this.refundService.getRefundsByDateRange(startDate, endDate);
   }
 
   @Get(':id')

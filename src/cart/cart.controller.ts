@@ -71,6 +71,14 @@ export class CartController {
     return this.cartService.getCompletedCartsWithPaymentReview(req.user.userId);
   }
 
+  @Get('allpending/with-payments')
+  @ApiOperation({
+    summary: 'Obtener carritos pendientes con pagos para usuario logueado',
+  })
+  getAllCartsWithPayments(@Request() req) {
+    return this.cartService.getAllCartsWithPaymentReview();
+  }
+
   @Get(':cartId')
   @ApiOperation({
     summary: 'Obtener carrito por ID con toda su información (Admin)',
@@ -79,14 +87,14 @@ export class CartController {
     return this.cartService.getCartById(cartId);
   }
 
-  @Get('completed-delivered-with-payments-no-refunds')
-  @ApiOperation({
-    summary:
-      'Get carts with status COMPLETED, delivery DELIVERED, payments COMPLETED, and no refunds',
-  })
-  async getCompletedDeliveredCarts() {
-    return this.cartService.findCompletedDeliveredWithPaymentsNoRefunds();
-  }
+  // @Get('completed-delivered-with-payments-no-refunds')
+  // @ApiOperation({
+  //   summary:
+  //     'Get carts with status COMPLETED, delivery DELIVERED, payments COMPLETED, and no refunds',
+  // })
+  // async getCompletedDeliveredCarts() {
+  //   return this.cartService.findCompletedDeliveredWithPaymentsNoRefunds();
+  // }
 
   @Post('add')
   @ApiOperation({ summary: 'Add product to cart or update quantity if exists' })
@@ -141,13 +149,10 @@ export class CartController {
     return this.cartService.getAllCartsByUser(userId);
   }
 
-  @Get('top-products')
-  @ApiOperation({ summary: 'Get top selling products by date range' })
-  getTopSellingProducts(@Query() query: TopProductsQueryDto) {
-    const { start, end, order } = query;
-    const startDate = new Date(start);
-    const endDate = new Date(end);
-    return this.cartService.getTopSellingProducts(startDate, endDate, order);
+  @Get('reporte/top-products')
+  @ApiOperation({ summary: 'Get top selling products' })
+  getTopSellingProducts() {
+    return this.cartService.getTopSellingProducts();
   }
 
   @Get('delivery/status')

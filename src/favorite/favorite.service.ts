@@ -31,7 +31,7 @@ export class FavoriteService {
             digital: true,
             price: true,
             active: true,
-            urlPreview: true,
+            digitalProductUrl : true,
             stock: true,
             height: true,
             width: true,

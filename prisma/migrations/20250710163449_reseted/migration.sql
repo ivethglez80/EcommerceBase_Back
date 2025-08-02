@@ -1,2 +1,0 @@
--- AlterTable
-ALTER TABLE `Delivery` MODIFY `method` ENUM('IN_STORE_PICKUP', 'COURIER', 'APP', 'POSTAL', 'PAQAR') NOT NULL;

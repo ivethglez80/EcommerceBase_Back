@@ -30,8 +30,8 @@ export class ProductService {
         depth: dto.depth,
         productWeight: dto.productWeight,
         categoryId: dto.categoryId,
-        urlPreview: dto.urlPreview ?? null,
-        stock: dto.stock ?? null,
+        digitalProductUrl : dto.digitalProductUrl  ?? null,
+        stock: dto.stock ?? 1,
         eventId: dto.eventId ?? null,
         themeId: dto.themeId ?? null,
       },
@@ -79,7 +79,7 @@ export class ProductService {
     if (!existing) {
       throw new NotFoundException('Product not found');
     }
-    let updatedPreviewUrl = existing.urlPreview;
+    let updatedPreviewUrl = existing.digitalProductUrl ;
     if (file) {
       const uploadResult = await this.cloudinaryService.uploadFile(
         file.buffer,
@@ -91,7 +91,7 @@ export class ProductService {
       where: { id },
       data: {
         ...dto,
-        urlPreview: updatedPreviewUrl,
+        digitalProductUrl : updatedPreviewUrl,
       },
     });
   }

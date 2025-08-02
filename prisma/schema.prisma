@@ -79,21 +79,27 @@ model Product {
   description   String
   price         Float
   active        Boolean         @default(true)
-  urlPreview    String?
   height        Float
   width         Float
   depth         Float
   productWeight Float
-  categoryId    Int
-  digital       Boolean         @default(false)
   stock         Int?
+
+  categoryId    Int
   eventId       Int?
   themeId       Int?
+
+  digital       Boolean         @default(false)
+  instant       Boolean         @default(false) 
+  digitalProductUrl    String?
+
   carts         CartProduct[]
   favoritedBy   Favorite[]
+
   category      ProductCategory @relation(fields: [categoryId], references: [id])
   event         EventType?      @relation(fields: [eventId], references: [id])
   theme         Theme?          @relation(fields: [themeId], references: [id])
+
   productImages ProductImage[]
   refunds       Refund[]
 
@@ -199,13 +205,13 @@ model Coupon {
 model Refund {
   id        Int      @id @default(autoincrement())
   cartId    Int
-  productId Int
+  productId Int?
   userId    Int
   reason    String
   amount    Float
   createdAt DateTime @default(now())
   cart      Cart     @relation(fields: [cartId], references: [id])
-  product   Product  @relation(fields: [productId], references: [id])
+  product   Product?  @relation(fields: [productId], references: [id])
   user      User     @relation(fields: [userId], references: [id])
 
   @@index([cartId], map: "Refund_cartId_fkey")
@@ -223,9 +229,12 @@ model Delivery {
   trackingNumber   String?
   sentDate         DateTime?
   receivedDate     DateTime?
+  
   deliveryStatus   DeliveryStatus?
+  
   deliveryDigital  Boolean? @default(false)
   digitalUrl       String?
+  
   trackingUrl      String?
   cart             Cart            @relation(fields: [cartId], references: [id])
   confirmationImgs DeliveryImage[]
@@ -294,11 +303,12 @@ enum DeliveryStatus {
   REJECTED
 }
 
+
 enum Delivery_method {
   IN_STORE_PICKUP
   COURIER
   APP
-  POSTAL
+  PICKIT
   PAQAR 
   DIGITAL
 }

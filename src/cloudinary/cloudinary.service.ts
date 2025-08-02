@@ -27,7 +27,7 @@ export class CloudinaryService {
     const extension = type?.ext || originalName.split('.').pop();
     const nameWithoutExt = originalName.replace(/\.[^/.]+$/, '');
 
-    const public_id = `${folder}/${nameWithoutExt}.${extension}`;
+    const public_id = nameWithoutExt;
 
     return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(

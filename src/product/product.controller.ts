@@ -100,6 +100,17 @@ export class ProductController {
     return this.productService.update(id, dto, file);
   }
 
+  @Patch(':id/toggle-active')
+  @ApiOperation({ summary: 'Toggle active state of a product (admin only)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  toggleActive(@Param('id', ParseIntPipe) id: number, @Request() req) {
+    if (req.user.role !== 'ADMIN') {
+      throw new ForbiddenException('Only admins can toggle active state');
+    }
+    return this.productService.toggleActive(id);
+  }
+
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a product (admin only)' })
   @ApiBearerAuth()

@@ -161,5 +161,19 @@ export class ProductService {
   });
 }
 
+async toggleActive(id: number): Promise<Product> {
+  const product = await this.prisma.product.findUnique({ where: { id } });
+  if (!product) {
+    throw new NotFoundException('Product not found');
+  }
+
+  return this.prisma.product.update({
+    where: { id },
+    data: {
+      active: !product.active,
+    },
+  });
+}
+
 
 }

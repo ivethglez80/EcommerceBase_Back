@@ -37,7 +37,7 @@ export class CreateProductDto {
 
   @ApiProperty()
   @IsOptional()
-  @IsString()
+  @IsBoolean()
   instant: boolean;
 
   @ApiProperty({ required: false })

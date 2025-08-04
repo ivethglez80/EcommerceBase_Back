@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { v2 as cloudinary } from 'cloudinary';
+import { v2 as cloudinary, UploadApiOptions, UploadApiResponse, UploadApiErrorResponse } from 'cloudinary';
 import { Readable } from 'stream';
 import { fileTypeFromBuffer } from 'file-type';
 
@@ -12,6 +12,7 @@ export class CloudinaryService {
       cloud_name: process.env.CLOUDINARY_NAME,
       api_key: process.env.CLOUDINARY_API_KEY,
       api_secret: process.env.CLOUDINARY_API_SECRET,
+      secure: true
     });
   }
 
@@ -20,44 +21,67 @@ export class CloudinaryService {
     originalName: string, 
     folder = 'uploads',
   ): Promise<{ url: string; public_id: string }> {
-    const type = await fileTypeFromBuffer(buffer);
-    const mime = type?.mime || 'application/octet-stream';
+    try {
+      const type = await fileTypeFromBuffer(buffer);
+      const mime = type?.mime || 'application/octet-stream';
 
-    const isImage = mime.startsWith('image/');
-    const extension = type?.ext || originalName.split('.').pop();
-    const nameWithoutExt = originalName.replace(/\.[^/.]+$/, '');
+      let resourceType: 'auto' | 'image' | 'raw' | 'video' = 'auto';
+      if (mime.startsWith('image/')) {
+        resourceType = 'image';
+      } else if (mime === 'application/pdf') {
+        resourceType = 'raw';
+      }
 
-    const public_id = nameWithoutExt;
+      const nameWithoutExt = originalName.replace(/\.[^/.]+$/, '');
+      const options: UploadApiOptions = {
+        folder,
+        public_id: nameWithoutExt,
+        resource_type: resourceType,
+        ...(mime === 'application/pdf' && { 
+          format: 'jpg',
+          pages: true,
+          resource_type: 'image'
+        }),
+      };
 
-    return new Promise((resolve, reject) => {
-      const uploadStream = cloudinary.uploader.upload_stream(
-        {
-          folder,
-          public_id,
-          resource_type: 'auto',
-        },
-        (error, result) => {
-          if (error || !result)
-            return reject(
-              error || new Error('No result returned from Cloudinary'),
-            );
+      return new Promise((resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+          options,
+          (err: UploadApiErrorResponse | undefined, result: UploadApiResponse | undefined) => {
+            if (err) {
+              this.logger.error('Error uploading to Cloudinary', err);
+              return reject(new Error(err.message));
+            }
+            if (!result) {
+              return reject(new Error('No result returned from Cloudinary'));
+            }
 
-          resolve({
-            url: result.secure_url,
-            public_id: result.public_id,
-          });
-        },
-      );
+            resolve({
+              url: result.secure_url,
+              public_id: result.public_id,
+            });
+          }
+        );
 
-      const readable = new Readable();
-      readable.push(buffer);
-      readable.push(null);
-      readable.pipe(uploadStream);
-    });
+        const readable = new Readable();
+        readable.push(buffer);
+        readable.push(null);
+        readable.pipe(uploadStream);
+      });
+    } catch (error) {
+      this.logger.error('Error processing file upload', error);
+      throw error;
+    }
   }
 
-
-  async deleteFile(publicId: string): Promise<void> {
-    await cloudinary.uploader.destroy(publicId);
+  async deleteFile(publicId: string, resourceType: 'image' | 'raw' | 'video' = 'image'): Promise<void> {
+    try {
+      await cloudinary.uploader.destroy(publicId, {
+        resource_type: resourceType
+      });
+    } catch (error) {
+      this.logger.error('Error deleting file from Cloudinary', error);
+      throw error;
+    }
   }
 }

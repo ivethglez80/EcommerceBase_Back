@@ -274,6 +274,12 @@ export class CartService {
             },
           },
         },
+        delivery: {
+        include: {
+          confirmationImgs: true,
+          address: true,
+        },
+      },
         coupon: true,
       },
     });

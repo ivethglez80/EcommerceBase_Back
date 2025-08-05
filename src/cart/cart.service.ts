@@ -113,11 +113,11 @@ export class CartService {
     return cart;
   }
 
-  async getCompletedCartsWithPaymentReview(userId: number) {
+  async getPendingCartsWithPayments(userId: number) {
     const carts = await this.prisma.cart.findMany({
       where: {
         userId,
-        status: 'COMPLETED',
+        status: 'PENDING',
         payments: {
           some: {
             status: 'REVIEW',
@@ -275,11 +275,11 @@ export class CartService {
           },
         },
         delivery: {
-        include: {
-          confirmationImgs: true,
-          address: true,
+          include: {
+            confirmationImgs: true,
+            address: true,
+          },
         },
-      },
         coupon: true,
       },
     });
@@ -614,16 +614,14 @@ export class CartService {
     const isPendingPayment = cart.payments.some((p) => p.status === 'PENDING');
 
     const isDelivered = cart.delivery?.deliveryStatus === 'DELIVERED';
-    const digitalDelivered = !!cart.delivery?.deliveryDigital;
+    const digitalDelivered = !!cart.delivery?.digitalUrl;
     const isRejected = cart.delivery?.deliveryStatus === 'REJECTED';
 
     const totalRefunded = cart.refunds.reduce((sum, r) => sum + r.amount, 0);
     const isTotalRefund = totalRefunded >= cart.total;
 
     const hasOnlyDigital = cart.items.every((cp) => cp.product.digital);
-    const hasOnlyPhysical = cart.items.every(
-      (cp) => !cp.product.digital,
-    );
+    const hasOnlyPhysical = cart.items.every((cp) => !cp.product.digital);
     const hasMixedProducts = !hasOnlyDigital && !hasOnlyPhysical;
 
     let newStatus = cart.status;
@@ -633,9 +631,9 @@ export class CartService {
     } else if (isPaid && isTotalRefund && isRejected) {
       newStatus = 'CANCELLED';
     } else if (
-    (isPaid && hasOnlyPhysical && isDelivered) ||
-    (isPaid && hasOnlyDigital && digitalDelivered) ||
-    (isPaid && hasMixedProducts && isDelivered && digitalDelivered)
+      (isPaid && hasOnlyPhysical && isDelivered) ||
+      (isPaid && hasOnlyDigital && digitalDelivered) ||
+      (isPaid && hasMixedProducts && isDelivered && digitalDelivered)
     ) {
       newStatus = 'COMPLETED';
     } else if (
@@ -656,7 +654,7 @@ export class CartService {
   async findCompletedDeliveredWithPaymentsNoRefunds() {
     return this.prisma.cart.findMany({
       where: {
-        status: 'COMPLETED',       
+        status: 'COMPLETED',
         refunds: {
           none: {},
         },
@@ -731,23 +729,24 @@ export class CartService {
             },
           },
           delivery: {
-            is: {              
-              deliveryDigital: false,
+            is: {
+              deliveryDigital: true,
+              OR: [{ digitalUrl: null }, { digitalUrl: '' }],
             },
           },
-           items: {
-          some: {
-            product: {
-              digital: true,
+          items: {
+            some: {
+              product: {
+                digital: true,
+              },
             },
           },
-        },
         },
         include: {
           items: {
             include: {
               product: {
-                include: {                  
+                include: {
                   category: true,
                   productImages: true,
                 },

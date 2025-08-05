@@ -55,6 +55,14 @@ export class CartController {
     return this.cartService.getDigitalsToSend();
   }
 
+  @Get('detalle/:cartId')
+  @ApiOperation({
+    summary: 'Obtener carrito por ID con toda su información (Admin)',
+  })
+  getCartById(@Param('cartId', ParseIntPipe) cartId: number) {
+    return this.cartService.getCartById(cartId);
+  }
+
   @Get('pending/no-payments')
   @ApiOperation({
     summary: 'Obtener carrito pendiente sin pagos para usuario logueado',
@@ -63,12 +71,12 @@ export class CartController {
     return this.cartService.getPendingCartWithoutPayments(req.user.userId);
   }
 
-  @Get('pending/with-payments')
+  @Get('/pending/with-payments')
   @ApiOperation({
     summary: 'Obtener carritos pendientes con pagos para usuario logueado',
   })
   getPendingCartsWithPayments(@Request() req) {
-    return this.cartService.getCompletedCartsWithPaymentReview(req.user.userId);
+    return this.cartService.getPendingCartsWithPayments(req.user.userId);
   }
 
   @Get('allpending/with-payments')
@@ -79,13 +87,6 @@ export class CartController {
     return this.cartService.getAllCartsWithPaymentReview();
   }
 
-  @Get(':cartId')
-  @ApiOperation({
-    summary: 'Obtener carrito por ID con toda su información (Admin)',
-  })
-  getCartById(@Param('cartId', ParseIntPipe) cartId: number) {
-    return this.cartService.getCartById(cartId);
-  }
 
   // @Get('completed-delivered-with-payments-no-refunds')
   // @ApiOperation({

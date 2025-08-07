@@ -114,7 +114,7 @@ export class CartController {
     @Param('productId', ParseIntPipe) productId: number,
   ) {
     return this.cartService.removeProduct(req.user.userId, productId);
-  }
+  } 
 
   @Patch('update-qty')
   @ApiBody({ type: UpdateCartQtyDto })

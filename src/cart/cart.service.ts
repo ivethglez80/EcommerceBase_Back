@@ -13,65 +13,43 @@ export class CartService {
   constructor(private prisma: PrismaService) {}
 
   async createOrGetPendingCart(userId: number) {
-    const existing = await this.prisma.cart.findFirst({
-      where: {
-        userId,
-        status: 'PENDING',
-        payments: {
-          none: {},
-        },
-      },
-      include: {
-        items: {
-          include: {
-            product: {
-              include: {
-                category: true,
-                productImages: true,
+  try {
+    const existing = await this.getPendingCartWithoutPayments(userId);
+    return this.recalculateTotal(existing.id);
+  } catch (err) {
+    if (err instanceof NotFoundException) {
+      const created = await this.prisma.cart.create({
+        data: { userId },
+        include: {
+          items: {
+            include: {
+              product: {
+                include: {
+                  category: true,
+                  productImages: true,
+                },
               },
             },
           },
-        },
-        payments: {
-          include: {
-            paymentParts: true,
+          payments: {
+            include: {
+              paymentParts: true,
+            },
+          },
+          delivery: {
+            include: {
+              confirmationImgs: true,
+              address: true,
+            },
           },
         },
-        delivery: {
-          include: {
-            confirmationImgs: true,
-            address: true,
-          },
-        },
-      },
-    });
-
-    if (existing) {
-      return this.recalculateTotal(existing.id);
+      });
+      return this.recalculateTotal(created.id);
     }
-    const created = await this.prisma.cart.create({
-      data: { userId },
-      include: {
-        items: {
-          include: {
-            product: {
-              include: {
-                category: true,
-                productImages: true,
-              },
-            },
-          },
-        },
-        payments: {
-          include: {
-            paymentParts: true,
-          },
-        },
-      },
-    });
-
-    return this.recalculateTotal(created.id);
+    throw err;
   }
+}
+
 
   async getPendingCartWithoutPayments(userId: number) {
     const cart = await this.prisma.cart.findFirst({
@@ -358,24 +336,20 @@ export class CartService {
   async updateQuantity(userId: number, productId: number, quantity: number) {
     const cart = await this.getEditableCart(userId);
     if (!cart) throw new NotFoundException('No pending cart found');
-
     const item = await this.prisma.cartProduct.findFirst({
       where: { cartId: cart.id, productId },
       include: { product: true },
     });
-
     if (!item) throw new NotFoundException('Product not in cart');
     if (item.product.stock !== null && quantity > item.product.stock) {
       throw new ForbiddenException(
         'Requested quantity exceeds available stock',
       );
     }
-
     await this.prisma.cartProduct.update({
       where: { id: item.id },
       data: { quantity },
     });
-
     return this.recalculateTotal(cart.id);
   }
 

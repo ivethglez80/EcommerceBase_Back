@@ -8,12 +8,14 @@ import {
   HttpCode,
   BadRequestException,
   Param,
+  Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { MercadoPagoService } from './mercado-pago.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { Request as ExpressRequest } from 'express';
+import { Response } from 'express';
 import { CreatePreferenceDto } from './dto/create-mp-payment.dto';
 
 interface AuthenticatedRequest extends ExpressRequest {
@@ -164,4 +166,24 @@ export class MercadoPagoController {
   async getByTransaction(@Param('id') mpId: string) {
     return this.mpService.updatePaymentFromMP(mpId);
   }
+
+@Get('checkout/success')
+@HttpCode(302)
+redirectSuccess(@Res() res: Response) {
+  res.redirect('http://localhost:3000/checkout/success?${query}');
+}
+
+@Get('checkout/failure')
+@HttpCode(302)
+redirectFailure(@Res() res: Response) {
+  res.redirect('http://localhost:3000/checkout/failure?${query}');
+}
+
+@Get('checkout/pending')
+@HttpCode(302)
+redirectPending(@Res() res: Response) {
+  res.redirect('http://localhost:3000/checkout/pending?${query}');
+}
+
+
 }

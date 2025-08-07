@@ -56,13 +56,17 @@ export class MercadoPagoService {
           failure: this.config.get<string>('MP_FAILURE_URL'),
           pending: this.config.get<string>('MP_PENDING_URL'),
         },
+        auto_return: 'approved',
         notification_url: this.config.get<string>('MP_WEBHOOK_URL'),
         external_reference: paymentId.toString(),
       },
     });
+    console.log('Preference creada:', preference.api_response);
 
     return preference;
   }
+
+  
 
   async getPaymentDetails(mpPaymentId: string) {
     const payment = await this.paymentClient.get({ id: mpPaymentId });
@@ -89,7 +93,7 @@ async updatePaymentFromMP(mpPaymentId: string) {
       paymentParts: {
         upsert: {
           where: {
-            id: payment.paymentParts[0]?.id || 0, // si existe
+            id: payment.paymentParts[0]?.id || 0, 
           },
           update: {
             method: 'MERCADO_PAGO',

@@ -7,6 +7,23 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Store {
+  id           Int    @id @default(autoincrement())
+  name         String
+  email        String
+  phone        String?
+  cellPhone    String
+  streetName   String
+  streetNumber String
+  floor        String?
+  apartment    String?
+  city         String
+  provinceCode String
+  postalCode   String
+  country      String
+  paqArCustomerId String?
+}
+
 model User {
   id             Int        @id @default(autoincrement())
   name           String
@@ -59,12 +76,13 @@ enum TaxCategory {
 model Address {
   id           Int    @id @default(autoincrement())
   userId       Int
-  street       String
+  streetName   String
   city         String
   state        String
-  zipCode      String
+  provinceCode String
+  postalCode   String
   country      String
-  department   String
+  apartment   String
   floor        String
   observation  String @db.Text
   streetNumber String
@@ -77,12 +95,12 @@ model Product {
   id            Int             @id @default(autoincrement())
   name          String
   description   String
-  price         Float
+  price         Int
   active        Boolean         @default(true)
-  height        Float
-  width         Float
-  depth         Float
-  productWeight Float
+  height        Int
+  width         Int
+  depth         Int
+  weight        Int?
   stock         Int?
 
   categoryId    Int

@@ -3,6 +3,7 @@ import { HttpService } from '@nestjs/axios';
 import { PaqArCreateOrderDto } from './dto/create-paqar-order.dto';
 import { PaqArLabelRequestDto } from './dto/label-request.dto';
 import { PaqArTrackingRequestDto } from './dto/tracking-request.dto';
+import { PaqArRateRequestDto } from './dto/quote-request.dto';
 
 @Injectable()
 export class PaqArService {
@@ -46,4 +47,14 @@ export class PaqArService {
     );
     return response.data;
   }
+
+ async getRates(dto: PaqArRateRequestDto): Promise<any> {
+  const response = await this.http.axiosRef.post(
+    `${this.apiUrl}/rates`,
+    dto,
+    { headers: this.getHeaders() },
+  );
+  return response.data;
+}
+
 }

@@ -2,17 +2,23 @@
 
 import { Controller, Post, Body, UseGuards, Get } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBody,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { PaqArService } from './paqar.service';
 import { PaqArCreateOrderDto } from './dto/create-paqar-order.dto';
 import { PaqArLabelRequestDto } from './dto/label-request.dto';
 import { PaqArTrackingRequestDto } from './dto/tracking-request.dto';
+import { PaqArRateRequestDto } from './dto/quote-request.dto';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Roles } from 'src/auth/roles.decorator';
 import { Role } from '@prisma/client';
 import { Delivery_method, DeliveryStatus } from '@prisma/client';
-
 
 @ApiTags('paq-ar')
 @ApiBearerAuth()
@@ -22,7 +28,7 @@ export class PaqArController {
   constructor(
     private readonly paqArService: PaqArService,
     private readonly prisma: PrismaService,
-) {}
+  ) {}
 
   @Post('create-order')
   @Roles(Role.ADMIN)
@@ -49,9 +55,18 @@ export class PaqArController {
     return this.paqArService.trackOrder(dto);
   }
 
+ @Post('rates')
+@ApiOperation({ summary: 'Obtener cotización de envíos (tarifas)' })
+@ApiBody({ type: PaqArRateRequestDto })
+@ApiResponse({ status: 200, description: 'Cotización obtenida con éxito' })
+async getRates(@Body() dto: PaqArRateRequestDto) {
+  return this.paqArService.getRates(dto);
+}
 
   @Get('pending')
-  @ApiOperation({ summary: 'Obtener carritos con envío PaqAr pendientes de despacho' })
+  @ApiOperation({
+    summary: 'Obtener carritos con envío PaqAr pendientes de despacho',
+  })
   async getPendingPaqArDeliveries() {
     return this.prisma.cart.findMany({
       where: {

@@ -1,13 +1,9 @@
-// src/paqar/dto/create-paqar-order.dto.ts
-
-import { IsString, IsNumber, IsOptional, IsEnum, ValidateNested } from 'class-validator';
+import { IsString, IsNumber, IsOptional, IsEnum, IsInt, Min, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export enum PaqArServiceType {
-  CP = 'CP',   // Paq.ar - Domicilio
-  EP = 'EP',   // Paq.ar - Sucursal
-  
-  
+  CP = 'CP', // A domicilio
+  EP = 'EP', // A sucursal
 }
 
 export class PaqArOrderSenderDto {
@@ -78,20 +74,35 @@ export class PaqArCreateOrderDto {
   @IsString()
   contenido!: string;
 
-  @IsNumber()
+  @IsInt()
+  @Min(1)
   pesoTotal!: number; // en gramos
+
+  @IsInt()
+  @Min(1)
+  alto!: number; // cm
+
+  @IsInt()
+  @Min(1)
+  ancho!: number; // cm
+
+  @IsInt()
+  @Min(1)
+  largo!: number; // cm (depth)
 
   @IsOptional()
   @IsString()
   observaciones?: string;
 }
 
-
 export function buildPaqArOrderDto(
   cartId: number,
   sender: PaqArOrderSenderDto,
   recipient: PaqArOrderRecipientDto,
   pesoTotal: number,
+  alto: number,
+  ancho: number,
+  largo: number,
   servicio: PaqArServiceType,
   sucursalRetiro?: string,
   observaciones?: string
@@ -102,6 +113,9 @@ export function buildPaqArOrderDto(
     destinatario: recipient,
     contenido: 'Productos de tienda online',
     pesoTotal,
+    alto,
+    ancho,
+    largo,
     servicio,
     sucursalRetiro,
     observaciones,

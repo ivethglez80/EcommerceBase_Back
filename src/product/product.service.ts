@@ -28,7 +28,7 @@ export class ProductService {
         height: dto.height,
         width: dto.width,
         depth: dto.depth,
-        productWeight: dto.productWeight,
+        weight: dto.weight,
         categoryId: dto.categoryId,
         digitalProductUrl : dto.digitalProductUrl  ?? null,
         stock: dto.stock ?? 1,

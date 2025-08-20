@@ -1,4 +1,24 @@
 -- CreateTable
+CREATE TABLE `Store` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(191) NOT NULL,
+    `email` VARCHAR(191) NOT NULL,
+    `phone` VARCHAR(191) NULL,
+    `cellPhone` VARCHAR(191) NOT NULL,
+    `streetName` VARCHAR(191) NOT NULL,
+    `streetNumber` VARCHAR(191) NOT NULL,
+    `floor` VARCHAR(191) NULL,
+    `apartment` VARCHAR(191) NULL,
+    `city` VARCHAR(191) NOT NULL,
+    `provinceCode` VARCHAR(191) NOT NULL,
+    `postalCode` VARCHAR(191) NOT NULL,
+    `country` VARCHAR(191) NOT NULL,
+    `paqArCustomerId` VARCHAR(191) NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `User` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(191) NOT NULL,
@@ -37,12 +57,13 @@ CREATE TABLE `Profile` (
 CREATE TABLE `Address` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `userId` INTEGER NOT NULL,
-    `street` VARCHAR(191) NOT NULL,
+    `streetName` VARCHAR(191) NOT NULL,
     `city` VARCHAR(191) NOT NULL,
     `state` VARCHAR(191) NOT NULL,
-    `zipCode` VARCHAR(191) NOT NULL,
+    `provinceCode` VARCHAR(191) NOT NULL,
+    `postalCode` VARCHAR(191) NOT NULL,
     `country` VARCHAR(191) NOT NULL,
-    `department` VARCHAR(191) NOT NULL,
+    `apartment` VARCHAR(191) NOT NULL,
     `floor` VARCHAR(191) NOT NULL,
     `observation` TEXT NOT NULL,
     `streetNumber` VARCHAR(191) NOT NULL,
@@ -56,12 +77,12 @@ CREATE TABLE `Product` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(191) NOT NULL,
     `description` VARCHAR(191) NOT NULL,
-    `price` DOUBLE NOT NULL,
+    `price` INTEGER NOT NULL,
     `active` BOOLEAN NOT NULL DEFAULT true,
-    `height` DOUBLE NOT NULL,
-    `width` DOUBLE NOT NULL,
-    `depth` DOUBLE NOT NULL,
-    `productWeight` DOUBLE NOT NULL,
+    `height` INTEGER NOT NULL,
+    `width` INTEGER NOT NULL,
+    `depth` INTEGER NOT NULL,
+    `weight` INTEGER NULL,
     `stock` INTEGER NULL,
     `categoryId` INTEGER NOT NULL,
     `eventId` INTEGER NULL,

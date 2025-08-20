@@ -36,7 +36,7 @@ export class FavoriteService {
             height: true,
             width: true,
             depth: true,
-            productWeight: true,
+            weight: true,
             categoryId: true,
             productImages: {
               select: {

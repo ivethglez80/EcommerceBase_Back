@@ -3,7 +3,7 @@ import { IsString } from 'class-validator';
 
 export class CreateAddressDto {
   @IsString()
-  street: string;
+  streetName: string;
 
   @IsString()
   streetNumber: string;
@@ -12,7 +12,7 @@ export class CreateAddressDto {
   floor: string;
 
   @IsString()
-  department: string;
+  apartment: string;
 
   @IsString()
   observation: string;
@@ -24,7 +24,10 @@ export class CreateAddressDto {
   state: string;
 
   @IsString()
-  zipCode: string;
+  provinceCode: string;
+
+  @IsString()
+  postalCode: string;
 
   @IsString()
   country: string;

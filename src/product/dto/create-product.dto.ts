@@ -29,7 +29,7 @@ export class CreateProductDto {
   
   @ApiProperty()
   @IsNumber()
-  productWeight: number;
+  weight: number;
   
   @ApiProperty()
   @IsBoolean()

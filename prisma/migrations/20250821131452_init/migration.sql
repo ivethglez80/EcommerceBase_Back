@@ -60,6 +60,7 @@ CREATE TABLE `Address` (
     `streetName` VARCHAR(191) NOT NULL,
     `city` VARCHAR(191) NOT NULL,
     `state` VARCHAR(191) NOT NULL,
+    `provinceId` INTEGER NOT NULL,
     `provinceCode` VARCHAR(191) NOT NULL,
     `postalCode` VARCHAR(191) NOT NULL,
     `country` VARCHAR(191) NOT NULL,
@@ -221,6 +222,7 @@ CREATE TABLE `Delivery` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `cartId` INTEGER NOT NULL,
     `method` ENUM('IN_STORE_PICKUP', 'COURIER', 'APP', 'PICKIT', 'PAQAR', 'DIGITAL') NOT NULL,
+    `shippingCost` DOUBLE NOT NULL DEFAULT 0,
     `personName` VARCHAR(191) NULL,
     `personPhone` VARCHAR(191) NULL,
     `appName` VARCHAR(191) NULL,
@@ -250,6 +252,15 @@ CREATE TABLE `DeliveryImage` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `Province` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(191) NOT NULL,
+    `shippingCost` INTEGER NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `Favorite` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `userId` INTEGER NOT NULL,
@@ -266,6 +277,9 @@ ALTER TABLE `Profile` ADD CONSTRAINT `Profile_userId_fkey` FOREIGN KEY (`userId`
 
 -- AddForeignKey
 ALTER TABLE `Address` ADD CONSTRAINT `Address_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Address` ADD CONSTRAINT `Address_provinceId_fkey` FOREIGN KEY (`provinceId`) REFERENCES `Province`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Product` ADD CONSTRAINT `Product_categoryId_fkey` FOREIGN KEY (`categoryId`) REFERENCES `ProductCategory`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

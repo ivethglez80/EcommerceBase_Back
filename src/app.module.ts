@@ -19,7 +19,9 @@ import { RefundModule } from './product_refund/refund.module';
 import { ProductCategoryModule } from './product-category/product-category.module';
 import { ProductImageModule } from './product-image/product-image.module';
 import { ProfileModule } from './profile/profile.module';
+import { ProvincesModule } from './provinces/provinces.module';
 import { PublicSubscriptionModule } from './public-subscription/public-subscription.module';
+import { StoreModule } from './store/store.module';
 import { ThemesModule } from './theme/theme.module';
 import { UserModule } from './user/user.module';
 import { AddressModule } from './userAddress/address.module';
@@ -52,7 +54,9 @@ import { EventTypeModule } from './eventType/eventtype.module';
     ProductCategoryModule,
     ProductImageModule,
     ProfileModule,
+    ProvincesModule,
     PublicSubscriptionModule,
+    StoreModule,
     ThemesModule,
     UserModule,
     AddressModule,

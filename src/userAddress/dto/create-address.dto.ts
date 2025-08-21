@@ -1,5 +1,5 @@
 // dto/create-address.dto.ts
-import { IsString } from 'class-validator';
+import { IsString, IsInt } from 'class-validator';
 
 export class CreateAddressDto {
   @IsString()
@@ -26,9 +26,13 @@ export class CreateAddressDto {
   @IsString()
   provinceCode: string;
 
+  @IsInt() 
+  provinceId: number;
+
   @IsString()
   postalCode: string;
 
   @IsString()
   country: string;
 }
+ 

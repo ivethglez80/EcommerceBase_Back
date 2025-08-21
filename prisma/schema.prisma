@@ -79,6 +79,7 @@ model Address {
   streetName   String
   city         String
   state        String
+  provinceId   Int
   provinceCode String
   postalCode   String
   country      String
@@ -86,8 +87,10 @@ model Address {
   floor        String
   observation  String @db.Text
   streetNumber String
+
   user         User   @relation(fields: [userId], references: [id])
   deliveries   Delivery[] 
+  province     Province @relation(fields: [provinceId], references: [id])
   @@index([userId], map: "Address_userId_fkey")
 }
 
@@ -241,6 +244,7 @@ model Delivery {
   id               Int             @id @default(autoincrement())
   cartId           Int             @unique
   method           Delivery_method
+  shippingCost     Float           @default(0)
   personName       String?
   personPhone      String?
   appName          String?
@@ -270,6 +274,14 @@ model DeliveryImage {
 
   @@index([deliveryId], map: "DeliveryImage_deliveryId_fkey")
 }
+
+model Province {
+  id           Int     @id @default(autoincrement())
+  name         String
+  shippingCost Int
+  addresses    Address[]
+}
+
 
 model Favorite {
   id        Int      @id @default(autoincrement())

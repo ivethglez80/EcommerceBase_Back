@@ -1,6 +1,7 @@
-import { Controller, Get, Put, Body, UseGuards } from '@nestjs/common';
+import { Controller, Get, Put, Body, UseGuards, Post } from '@nestjs/common';
 import { StoreService } from './store.service';
 import { UpdateStoreDto } from './dto/update-store.dto';
+import { CreateStoreDto } from './dto/create-store.dto';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
@@ -15,6 +16,12 @@ export class StoreController {
   @ApiOperation({ summary: 'Obtener información de la tienda' })
   getStore() {
     return this.storeService.getStore();
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Crear la tienda' })
+  createStore(@Body() createStoreDto: CreateStoreDto) {
+    return this.storeService.createStore(createStoreDto);
   }
 
   @Put()

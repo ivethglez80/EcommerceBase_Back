@@ -278,10 +278,7 @@ export class CartService {
         discount = cart.coupon.amount;
       }
     }
-     let shippingCost = 0;
-  if (cart.delivery?.address?.province?.shippingCost) {
-    shippingCost = cart.delivery.address.province.shippingCost;
-  }
+    let shippingCost = cart.delivery?.shippingCost ?? 0;
     const total = Math.max(0, subtotal - discount + shippingCost);
     await this.prisma.cart.update({
       where: { id: cartId },
@@ -321,6 +318,7 @@ export class CartService {
       throw new NotFoundException('Cart not found after update');
     return updatedCart;
   }
+
 
   async getCartByUser(userId: number) {
     return this.prisma.cart.findFirst({
@@ -676,6 +674,13 @@ export class CartService {
           },
         },
         include: {
+           user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+          },
+        },
           items: {
             include: {
               product: {

@@ -13,13 +13,18 @@ export class DeliveryService {
   ) {}
 
   async create(dto: CreateDeliveryDto, userId: number, role: string) {
+  let shippingCost = 0;
   if (dto.addressId) {
     const address = await this.prisma.address.findUnique({
       where: { id: dto.addressId },
+      include: { province: true }, 
     });
     if (!address) throw new Error('Dirección no encontrada');
     if (role !== 'ADMIN' && address.userId !== userId) {
       throw new Error('No puedes asignar una dirección que no es tuya');
+    }
+    if (address.province) {
+      shippingCost = address.province.shippingCost;
     }
   }
   const existingDelivery = await this.prisma.delivery.findUnique({
@@ -38,6 +43,7 @@ export class DeliveryService {
         deliveryStatus: dto.deliveryStatus,
         deliveryDigital: dto.deliveryDigital ?? false,
         digitalUrl: dto.digitalUrl,
+        shippingCost, 
       },
     });
     return updatedDelivery;
@@ -52,11 +58,13 @@ export class DeliveryService {
       deliveryStatus: dto.deliveryStatus,
       deliveryDigital: dto.deliveryDigital ?? false,
       digitalUrl: dto.digitalUrl,
+      shippingCost, 
     },
   });
   await this.cartService.updateCartStatus(dto.cartId);
   return delivery;
 }
+
 
 
   findAll() {
@@ -79,14 +87,32 @@ async findOne(id: number) {
 }
 
 
-  async update(id: number, dto: UpdateDeliveryDto) {
-    const updated = await this.prisma.delivery.update({
-      where: { id },
-      data: dto,
+  async update(id: number, dto: UpdateDeliveryDto, userId?: number, role?: string) {
+  let shippingCost: number | undefined = undefined;
+  if (dto.addressId) {
+    const address = await this.prisma.address.findUnique({
+      where: { id: dto.addressId },
+      include: { province: true },
     });
-    await this.cartService.updateCartStatus(updated.cartId);
-    return updated;
+    if (!address) throw new Error('Dirección no encontrada');
+    if (role !== 'ADMIN' && address.userId !== userId) {
+      throw new Error('No puedes asignar una dirección que no es tuya');
+    }
+    if (address.province) {
+      shippingCost = address.province.shippingCost;
+    }
   }
+  const updated = await this.prisma.delivery.update({
+    where: { id },
+    data: {
+      ...dto,
+      ...(shippingCost !== undefined ? { shippingCost } : {}),
+    },
+  });
+  await this.cartService.updateCartStatus(updated.cartId);
+  return updated;
+}
+
 
   async remove(id: number) {
   const delivery = await this.findOne(id);

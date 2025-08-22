@@ -1,11 +1,12 @@
-import { 
-  IsEnum, 
-  IsInt, 
-  IsOptional, 
-  IsString, 
-  IsDateString, 
-  IsBoolean, 
-  IsUrl 
+import {
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsDateString,
+  IsBoolean,
+  IsUrl,
+  IsNumber,
 } from 'class-validator';
 import { Delivery_method, DeliveryStatus } from '@prisma/client';
 
@@ -18,7 +19,7 @@ export class CreateDeliveryDto {
 
   @IsOptional()
   @IsInt()
-  addressId?: number;  
+  addressId?: number;
 
   @IsOptional()
   @IsString()
@@ -55,4 +56,5 @@ export class CreateDeliveryDto {
   @IsOptional()
   @IsUrl()
   digitalUrl?: string;
+
 }

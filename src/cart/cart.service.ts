@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { DeliveryStatus } from '@prisma/client';
+import { AddToCartDto } from './dto/add-to-cart.dto';
 
 @Injectable()
 export class CartService {
@@ -81,13 +82,11 @@ export class CartService {
         },
       },
     });
-
     if (!cart) {
       throw new NotFoundException(
         'No hay carrito pendiente sin pagos asociados',
       );
     }
-
     return cart;
   }
 
@@ -184,59 +183,60 @@ export class CartService {
     return carts;
   }
 
-  async addProduct(userId: number, productId: number, quantity: number) {
-    const cart = await this.createOrGetPendingCart(userId);
-    const product = await this.prisma.product.findUnique({
-      where: { id: productId },
+  async addProduct(userId: number, dto: AddToCartDto) {
+  const cart = await this.createOrGetPendingCart(userId);
+  const product = await this.prisma.product.findUnique({
+    where: { id: dto.productId },
+  });
+  if (!product) throw new NotFoundException('Product not found');
+  if (!product.active) throw new ForbiddenException('Product is inactive');
+  if (!product.digital && product.stock !== null && product.stock < dto.quantity) {
+    throw new BadRequestException('Requested quantity exceeds available stock');
+  }
+  const existingItem = await this.prisma.cartProduct.findFirst({
+    where: {
+      cartId: cart.id,
+      productId: dto.productId,
+    },
+  });
+  if (existingItem && product.digital) {
+    throw new ConflictException('Este producto digital ya está en tu carrito');
+  }
+  if (existingItem) {
+    const newQty = existingItem.quantity + dto.quantity;
+    if (product.stock !== null && newQty > product.stock) {
+      throw new ForbiddenException('Updated quantity exceeds available stock');
+    }
+    await this.prisma.cartProduct.update({
+      where: { id: existingItem.id },
+      data: { quantity: newQty },
     });
-    if (!product) {
-      throw new NotFoundException('Product not found');
-    }
-    if (!product.active) {
-      throw new ForbiddenException('Product is inactive');
-    }
-    if (
-      !product.digital &&
-      product.stock !== null &&
-      product.stock < quantity
-    ) {
-      throw new BadRequestException(
-        'Requested quantity exceeds available stock',
-      );
-    }
-    const existingItem = await this.prisma.cartProduct.findFirst({
-      where: {
+  } else {
+    await this.prisma.cartProduct.create({
+      data: {
         cartId: cart.id,
-        productId,
+        productId: dto.productId,
+        quantity: dto.quantity,
+        customerDesign: dto.bgColorId
+          ? {
+              create: {
+                text: dto.text ?? "",
+                bgColorId: dto.bgColorId,
+                textColorId: dto.textColorId ?? 0,
+                textFontId: dto.textFontId ?? 0,
+                textFontSize: dto.textFontSize ?? 16,
+                borderStyle: dto.borderStyle as any ?? "SOLID",
+                borderColorId: dto.borderColorId ?? 0,
+                imageId: dto.imageId ?? null,
+              },
+            }
+          : undefined,
       },
     });
-    if (existingItem && product.digital) {
-      throw new ConflictException(
-        'Este producto digital ya está en tu carrito',
-      );
-    }
-    if (existingItem) {
-      const newQty = existingItem.quantity + quantity;
-      if (product.stock !== null && newQty > product.stock) {
-        throw new ForbiddenException(
-          'Updated quantity exceeds available stock',
-        );
-      }
-      await this.prisma.cartProduct.update({
-        where: { id: existingItem.id },
-        data: { quantity: newQty },
-      });
-    } else {
-      await this.prisma.cartProduct.create({
-        data: {
-          cartId: cart.id,
-          productId,
-          quantity,
-        },
-      });
-    }
-    return this.recalculateTotal(cart.id);
   }
+  return this.recalculateTotal(cart.id);
+}
+
 
   async recalculateTotal(cartId: number) {
     const cart = await this.prisma.cart.findUnique({
@@ -768,7 +768,7 @@ export class CartService {
     }
   }
 
-  async getCartsWithCustomDesigns() {
+async getCartsWithCustomDesigns() {
   try {
     const carts = await this.prisma.cart.findMany({
       where: {
@@ -780,10 +780,8 @@ export class CartService {
         },
         items: {
           some: {
-            product: {
-              customerDesigns: {
-                some: {}, // Si tiene al menos un CustomerDesign
-              },
+            customerDesign: {              
+              isNot: null,
             },
           },
         },
@@ -798,15 +796,15 @@ export class CartService {
               include: {
                 category: true,
                 productImages: true,
-                customerDesigns: {
-                  include: {
-                    bgColor: true,
-                    textColor: true,
-                    borderColor: true,
-                    textFont: true,
-                    designImage: true,
-                  },
-                },
+              },
+            },
+            customerDesign: {
+              include: {
+                bgColor: true,
+                textColor: true,
+                borderColor: true,
+                textFont: true,
+                designImage: true,
               },
             },
           },
@@ -815,7 +813,6 @@ export class CartService {
         delivery: { include: { address: true, confirmationImgs: true } },
       },
     });
-
     console.log(`[getCartsWithCustomDesigns] Found ${carts.length} carts`);
     return carts;
   } catch (error) {
@@ -823,6 +820,7 @@ export class CartService {
     throw error;
   }
 }
+
 
 
   async getAllCarts() {

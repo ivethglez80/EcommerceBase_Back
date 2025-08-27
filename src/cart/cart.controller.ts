@@ -103,15 +103,12 @@ export class CartController {
   //   return this.cartService.findCompletedDeliveredWithPaymentsNoRefunds();
   // }
 
-  @Post('add')
-  @ApiOperation({ summary: 'Add product to cart or update quantity if exists' })
-  addToCart(@Request() req, @Body() dto: AddToCartDto) {
-    return this.cartService.addProduct(
-      req.user.userId,
-      dto.productId,
-      dto.quantity,
-    );
-  }
+@Post('add')
+@ApiOperation({ summary: 'Add product to cart or update quantity if exists' })
+addToCart(@Request() req, @Body() dto: AddToCartDto) {
+  return this.cartService.addProduct(req.user.userId, dto);
+}
+
 
   @Delete('remove/:productId')
   @ApiOperation({ summary: 'Remove product from cart' })

@@ -145,9 +145,10 @@ CREATE TABLE `CustomerDesign` (
     `textFontId` INTEGER NOT NULL,
     `borderStyle` ENUM('SOLID', 'DOTTED', 'DASHED') NOT NULL,
     `borderColorId` INTEGER NOT NULL,
-    `productId` INTEGER NOT NULL,
     `imageId` INTEGER NULL,
+    `cartProductId` INTEGER NOT NULL,
 
+    UNIQUE INDEX `CustomerDesign_cartProductId_key`(`cartProductId`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -349,10 +350,10 @@ ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_textFontId_fkey` FOR
 ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_borderColorId_fkey` FOREIGN KEY (`borderColorId`) REFERENCES `CDColor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_productId_fkey` FOREIGN KEY (`productId`) REFERENCES `Product`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_imageId_fkey` FOREIGN KEY (`imageId`) REFERENCES `CDDesignImage`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_imageId_fkey` FOREIGN KEY (`imageId`) REFERENCES `CDDesignImage`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_cartProductId_fkey` FOREIGN KEY (`cartProductId`) REFERENCES `CartProduct`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Cart` ADD CONSTRAINT `Cart_couponId_fkey` FOREIGN KEY (`couponId`) REFERENCES `Coupon`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;

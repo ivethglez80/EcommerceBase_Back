@@ -122,9 +122,7 @@ model Product {
   theme         Theme?          @relation(fields: [themeId], references: [id])
 
   productImages ProductImage[]
-  refunds       Refund[]
-
-  customerDesigns CustomerDesign[]
+  refunds       Refund[]  
 
   @@index([categoryId], map: "Product_categoryId_fkey")
   @@index([eventId], map: "Product_eventId_fkey")
@@ -171,17 +169,18 @@ model CustomerDesign {
 
   textFontId    Int
   textFont      CDFont      @relation(fields: [textFontId], references: [id])
+  textFontSize  Int
 
   borderStyle   BorderStyle
   
   borderColorId Int
   borderColor   CDColor   @relation("BorderColor", fields: [borderColorId], references: [id])
 
-  productId     Int
-  product       Product     @relation(fields: [productId], references: [id])
-
   imageId       Int?
   designImage   CDDesignImage? @relation(fields: [imageId], references: [id])
+
+  cartProductId Int   @unique
+  cartProduct   CartProduct @relation(fields: [cartProductId], references: [id])
 }
 
 model CDColor {
@@ -245,6 +244,8 @@ model CartProduct {
   quantity  Int
   cart      Cart    @relation(fields: [cartId], references: [id])
   product   Product @relation(fields: [productId], references: [id])
+
+  customerDesign CustomerDesign?
 
   @@index([cartId], map: "CartProduct_cartId_fkey")
   @@index([productId], map: "CartProduct_productId_fkey")

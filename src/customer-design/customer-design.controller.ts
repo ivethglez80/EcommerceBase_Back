@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { CustomerDesignService } from './customer-design.service';
 import { CreateCustomerDesignDto } from './dto/create-customer-design.dto';
@@ -12,8 +20,9 @@ export class CustomerDesignController {
   @Post()
   @ApiOperation({ summary: 'Crear un diseño personalizado' })
   @ApiResponse({ status: 201, description: 'Diseño creado' })
-  create(@Body() dto: CreateCustomerDesignDto) {
-    return this.service.create(dto);
+  create(@Body() dto: CreateCustomerDesignDto & { cartProductId: number }) {
+    const { cartProductId, ...designData } = dto;
+    return this.service.create(designData, cartProductId);
   }
 
   @Get()

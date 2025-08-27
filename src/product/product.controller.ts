@@ -54,8 +54,7 @@ export class ProductController {
   }
 
   @Get('filter')
-  async getFiltered(@Query() query: FilterProductDto) {
-    console.log('📦 Query recibida (validada):', query);
+  async getFiltered(@Query() query: FilterProductDto) {    
     return this.productService.findFiltered({
       categoryId: query.categoryId ? Number(query.categoryId) : undefined,
       eventId: query.eventId ? Number(query.eventId) : undefined,
@@ -83,14 +82,6 @@ export class ProductController {
     return this.productService.findOne(id);
   }
 
-  @Get(':id/designs')
-  async findOneWithDesigns(@Param('id', ParseIntPipe) id: number) {
-    const product = await this.productService.findOneWithDesigns(id);
-    if (!product) {
-      throw new NotFoundException('Product not found');
-    }
-    return product;
-  }
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a product (admin only)' })

@@ -70,32 +70,6 @@ export class ProductService {
     return product;
   }
 
-  async findOneWithDesigns(id: number) {
-  const product = await this.prisma.product.findUnique({
-    where: { id },
-    include: {
-      category: true,
-      productImages: true,
-      event: true,
-      theme: true,
-      customerDesigns: {
-        include: {
-          bgColor: true,
-          textColor: true,
-          borderColor: true,
-          textFont: true,
-          designImage: true,
-        },
-      },
-    },
-  });
-
-  if (!product) {
-    throw new NotFoundException('Product not found');
-  }
-
-  return product;
-}
 
 
   async update(
@@ -161,11 +135,8 @@ export class ProductService {
   themeId?: number;
   digital?: boolean;
   search?: string;
-}) {
-  console.log('🔍 Filtros aplicados en el servicio:', params);
-
+}) {  
   const { categoryId, eventId, themeId, digital, search } = params;
-
   const where: Prisma.ProductWhereInput = {
     ...(categoryId && { categoryId }),
     ...(eventId && { eventId }),
@@ -173,8 +144,7 @@ export class ProductService {
     ...(digital !== undefined && { digital }),
     ...(search && {
       name: {
-      contains: search,
-      
+      contains: search,      
     },
     }),
   };

@@ -12,23 +12,23 @@ export class CustomerDesignService {
       bgColor: true,
       textColor: true,
       borderColor: true,
-      textFont: true,            
-      product: { select: { id: true, name: true } },
+      textFont: true,                  
       designImage: true,         
     };
   }
 
-  async create(dto: CreateCustomerDesignDto) {    
+  async create(dto: CreateCustomerDesignDto, cartProductId:number) {    
     return this.prisma.customerDesign.create({
       data: {
         text: dto.text,
         bgColorId: dto.bgColorId,
         textColorId: dto.textColorId,
-        textFontId: dto.textFontId,
+        textFontId: dto.textFontId,  
+        textFontSize: dto.textFontSize ?? 16,      
         borderStyle: dto.borderStyle as BorderStyle,
-        borderColorId: dto.borderColorId,
-        productId: dto.productId,
+        borderColorId: dto.borderColorId,   
         imageId: dto.imageId ?? null,
+        cartProductId,
       },
       include: this.defaultInclude(),
     });
@@ -59,10 +59,10 @@ export class CustomerDesignService {
         bgColorId: dto.bgColorId,
         textColorId: dto.textColorId,
         textFontId: dto.textFontId,
+        textFontSize: dto.textFontSize ?? 16,
         borderStyle: dto.borderStyle,
-        borderColorId: dto.borderColorId,
-        productId: dto.productId,
-        imageId: dto.imageId ?? undefined,
+        borderColorId: dto.borderColorId,        
+        imageId: dto.imageId ?? undefined,        
       },
       include: this.defaultInclude(),
     });

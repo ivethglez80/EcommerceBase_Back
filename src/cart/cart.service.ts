@@ -768,6 +768,63 @@ export class CartService {
     }
   }
 
+  async getCartsWithCustomDesigns() {
+  try {
+    const carts = await this.prisma.cart.findMany({
+      where: {
+        status: 'PENDING',
+        payments: {
+          some: {
+            status: 'COMPLETED',
+          },
+        },
+        items: {
+          some: {
+            product: {
+              customerDesigns: {
+                some: {}, // Si tiene al menos un CustomerDesign
+              },
+            },
+          },
+        },
+      },
+      include: {
+        user: {
+          select: { id: true, name: true, email: true },
+        },
+        items: {
+          include: {
+            product: {
+              include: {
+                category: true,
+                productImages: true,
+                customerDesigns: {
+                  include: {
+                    bgColor: true,
+                    textColor: true,
+                    borderColor: true,
+                    textFont: true,
+                    designImage: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+        payments: { include: { paymentParts: true } },
+        delivery: { include: { address: true, confirmationImgs: true } },
+      },
+    });
+
+    console.log(`[getCartsWithCustomDesigns] Found ${carts.length} carts`);
+    return carts;
+  } catch (error) {
+    console.error('[getCartsWithCustomDesigns] Error fetching carts:', error);
+    throw error;
+  }
+}
+
+
   async getAllCarts() {
     try {
       const carts = await this.prisma.cart.findMany({

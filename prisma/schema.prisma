@@ -124,6 +124,8 @@ model Product {
   productImages ProductImage[]
   refunds       Refund[]
 
+  customerDesigns CustomerDesign[]
+
   @@index([categoryId], map: "Product_categoryId_fkey")
   @@index([eventId], map: "Product_eventId_fkey")
   @@index([themeId], map: "Product_themeId_fkey")
@@ -156,6 +158,67 @@ model Theme {
   name     String    @unique
   products Product[]
 }
+
+model CustomerDesign {
+  id            Int       @id @default(autoincrement())  
+
+  bgColorId     Int
+  bgColor       CDColor   @relation("BgColor", fields: [bgColorId], references: [id])
+
+  text          String
+  textColorId   Int
+  textColor     CDColor   @relation("TextColor", fields: [textColorId], references: [id])
+
+  textFontId    Int
+  textFont      CDFont      @relation(fields: [textFontId], references: [id])
+
+  borderStyle   BorderStyle
+  
+  borderColorId Int
+  borderColor   CDColor   @relation("BorderColor", fields: [borderColorId], references: [id])
+
+  productId     Int
+  product       Product     @relation(fields: [productId], references: [id])
+
+  imageId       Int?
+  designImage   CDDesignImage? @relation(fields: [imageId], references: [id])
+}
+
+model CDColor {
+  id       Int      @id @default(autoincrement())
+  name     String   
+  hex      String   
+
+  bgDesigns     CustomerDesign[] @relation("BgColor")
+  textDesigns   CustomerDesign[] @relation("TextColor")
+  borderDesigns CustomerDesign[] @relation("BorderColor")
+}
+
+model CDFont {
+  id       Int      @id @default(autoincrement())
+  name     String   
+  cssValue String   
+
+  customerDesigns CustomerDesign[]
+}
+
+model CDDesignImage {
+  id            Int       @id @default(autoincrement())  
+  name          String
+  design_url    String
+  cloudinaryId  String
+  
+  customerDesigns CustomerDesign[]
+}
+
+enum BorderStyle {
+  SOLID
+  DOTTED
+  DASHED
+}
+
+
+
 
 model Cart {
   id        Int           @id @default(autoincrement())

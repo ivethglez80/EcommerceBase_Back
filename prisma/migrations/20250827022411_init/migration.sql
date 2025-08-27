@@ -137,6 +137,49 @@ CREATE TABLE `Theme` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `CustomerDesign` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `bgColorId` INTEGER NOT NULL,
+    `text` VARCHAR(191) NOT NULL,
+    `textColorId` INTEGER NOT NULL,
+    `textFontId` INTEGER NOT NULL,
+    `borderStyle` ENUM('SOLID', 'DOTTED', 'DASHED') NOT NULL,
+    `borderColorId` INTEGER NOT NULL,
+    `productId` INTEGER NOT NULL,
+    `imageId` INTEGER NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `CDColor` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(191) NOT NULL,
+    `hex` VARCHAR(191) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `CDFont` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(191) NOT NULL,
+    `cssValue` VARCHAR(191) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `CDDesignImage` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(191) NOT NULL,
+    `design_url` VARCHAR(191) NOT NULL,
+    `cloudinaryId` VARCHAR(191) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `Cart` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `userId` INTEGER NOT NULL,
@@ -292,6 +335,24 @@ ALTER TABLE `Product` ADD CONSTRAINT `Product_themeId_fkey` FOREIGN KEY (`themeI
 
 -- AddForeignKey
 ALTER TABLE `ProductImage` ADD CONSTRAINT `ProductImage_productId_fkey` FOREIGN KEY (`productId`) REFERENCES `Product`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_bgColorId_fkey` FOREIGN KEY (`bgColorId`) REFERENCES `CDColor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_textColorId_fkey` FOREIGN KEY (`textColorId`) REFERENCES `CDColor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_textFontId_fkey` FOREIGN KEY (`textFontId`) REFERENCES `CDFont`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_borderColorId_fkey` FOREIGN KEY (`borderColorId`) REFERENCES `CDColor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_productId_fkey` FOREIGN KEY (`productId`) REFERENCES `Product`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `CustomerDesign` ADD CONSTRAINT `CustomerDesign_imageId_fkey` FOREIGN KEY (`imageId`) REFERENCES `CDDesignImage`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Cart` ADD CONSTRAINT `Cart_couponId_fkey` FOREIGN KEY (`couponId`) REFERENCES `Coupon`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;

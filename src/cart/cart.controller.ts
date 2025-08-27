@@ -55,6 +55,12 @@ export class CartController {
     return this.cartService.getDigitalsToSend();
   }
 
+  @Get('with-custom-design')
+  @ApiOperation({ summary: 'Get all carts (admin only)' })
+  getCartsWithCustomDesigns() {
+    return this.cartService.getCartsWithCustomDesigns();
+  }
+  
   @Get('detalle/:cartId')
   @ApiOperation({
     summary: 'Obtener carrito por ID con toda su información (Admin)',

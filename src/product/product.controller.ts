@@ -14,6 +14,7 @@ import {
   ForbiddenException,
   UsePipes,
   ValidationPipe,
+  NotFoundException,
   Query,
 } from '@nestjs/common';
 import { ProductService } from './product.service';
@@ -80,6 +81,15 @@ export class ProductController {
   @ApiOperation({ summary: 'Get a product by ID (public)' })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.productService.findOne(id);
+  }
+
+  @Get(':id/designs')
+  async findOneWithDesigns(@Param('id', ParseIntPipe) id: number) {
+    const product = await this.productService.findOneWithDesigns(id);
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+    return product;
   }
 
   @Patch(':id')

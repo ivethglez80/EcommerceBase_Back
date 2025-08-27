@@ -7,6 +7,11 @@ import { PrismaModule } from './prisma/prisma.module';
 
 import { AuthModule } from './auth/auth.module';
 import { CartModule } from './cart/cart.module';
+
+import { CdcolorModule } from './cdcolor/cdcolor.module';
+import { CddesignimageModule } from './CDDesignImage/cddesignimage.module';
+import { CdfontModule } from './cdfont/cdfont.module';
+
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { CouponModule } from './coupon/coupon.module';
 import { DeliveryModule } from './Delivery/delivery.module';
@@ -42,6 +47,11 @@ import { EventTypeModule } from './eventType/eventtype.module';
 
     AuthModule,
     CartModule,
+
+    CdcolorModule,
+    CddesignimageModule,
+    CdfontModule,
+
     CloudinaryModule,
     CouponModule,
     DeliveryModule,

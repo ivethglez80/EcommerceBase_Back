@@ -70,6 +70,34 @@ export class ProductService {
     return product;
   }
 
+  async findOneWithDesigns(id: number) {
+  const product = await this.prisma.product.findUnique({
+    where: { id },
+    include: {
+      category: true,
+      productImages: true,
+      event: true,
+      theme: true,
+      customerDesigns: {
+        include: {
+          bgColor: true,
+          textColor: true,
+          borderColor: true,
+          textFont: true,
+          designImage: true,
+        },
+      },
+    },
+  });
+
+  if (!product) {
+    throw new NotFoundException('Product not found');
+  }
+
+  return product;
+}
+
+
   async update(
     id: number,
     dto: UpdateProductDto,

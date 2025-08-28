@@ -110,8 +110,8 @@ model Product {
   eventId       Int?
   themeId       Int?
 
-  digital       Boolean         @default(false)
-  instant       Boolean         @default(false) 
+  digital              Boolean         @default(false)
+  instant              Boolean         @default(false) 
   digitalProductUrl    String?
 
   carts         CartProduct[]

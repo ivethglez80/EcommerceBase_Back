@@ -57,7 +57,7 @@ export class CartService {
       where: {
         userId,
         status: 'PENDING',
-        payments: {
+        payments: { 
           none: {},
         },
       },
@@ -552,9 +552,18 @@ export class CartService {
             product: {
               include: {
                 category: true,
-                productImages: true,
+                productImages: true,                
               },
             },
+             customerDesign: {
+            include: {
+              bgColor: true,
+              textColor: true,
+              borderColor: true,
+              textFont: true,
+              designImage: true,
+            },
+          },
           },
         },
         payments: {
@@ -679,6 +688,8 @@ export class CartService {
             id: true,
             email: true,
             name: true,
+            lastname: true,
+            profile: true,
           },
         },
           items: {
@@ -703,11 +714,9 @@ export class CartService {
             },
           },
         },
-      });
-      console.log(`[getAllCarts] Found ${carts.length} carts`);
+      });      
       return carts;
-    } catch (error) {
-      console.error('[getAllCarts] Error fetching carts:', error);
+    } catch (error) {      
       throw error;
     }
   }
@@ -759,11 +768,9 @@ export class CartService {
             },
           },
         },
-      });
-      console.log(`[getAllCarts] Found ${carts.length} carts`);
+      });      
       return carts;
     } catch (error) {
-      console.error('[getAllCarts] Error fetching carts:', error);
       throw error;
     }
   }
@@ -812,11 +819,9 @@ async getCartsWithCustomDesigns() {
         payments: { include: { paymentParts: true } },
         delivery: { include: { address: true, confirmationImgs: true } },
       },
-    });
-    console.log(`[getCartsWithCustomDesigns] Found ${carts.length} carts`);
+    });    
     return carts;
   } catch (error) {
-    console.error('[getCartsWithCustomDesigns] Error fetching carts:', error);
     throw error;
   }
 }

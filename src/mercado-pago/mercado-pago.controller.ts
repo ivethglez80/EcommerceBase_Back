@@ -39,7 +39,6 @@ export class MercadoPagoController {
     @Body() body: CreatePreferenceDto,
   ) {
     const userId = req.user.userId;
-
     const cart = await this.prisma.cart.findUnique({
       where: { id: body.cartId },
       include: {
@@ -47,38 +46,26 @@ export class MercadoPagoController {
         coupon: true,
       },
     });
-
     if (!cart || cart.userId !== userId) {
       throw new BadRequestException('Carrito no encontrado o no autorizado');
     }
-
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
     });
-
     if (!user) {
       throw new BadRequestException('Usuario no encontrado');
     }
-
-    const payment = await this.prisma.payment.create({
-      data: {
-        cartId: cart.id,
-        userId,
-        amount: cart.total,
-      },
-    });
-
     const preference = await this.mpService.createPreference(
       cart,
       user,
-      payment.id,
     );
-
     return {
       init_point: preference.init_point,
       preference_id: preference.id,
     };
   }
+
+
 
   @Post('webhook')
   @HttpCode(200)
@@ -92,48 +79,27 @@ export class MercadoPagoController {
     const paymentInfo = await this.mpService.getPaymentDetails(
       mpPaymentId.toString(),
     );
+    if (!paymentInfo?.id || !paymentInfo.transaction_amount || !paymentInfo.external_reference) return;
+    
+    const cartId = parseInt(paymentInfo.external_reference, 10);
+  const cart = await this.prisma.cart.findUnique({ where: { id: cartId } });
+  if (!cart) return;
 
-    if (
-      !paymentInfo?.id ||
-      !paymentInfo.transaction_amount ||
-      paymentInfo.status !== 'approved' ||
-      !paymentInfo.external_reference
-    )
-      return;
-
-    const paymentId = parseInt(paymentInfo.external_reference, 10);
-    const payment = await this.prisma.payment.findUnique({
-      where: { id: paymentId },
-    });
-    if (!payment) return;
-
-    const alreadyExists = await this.prisma.paymentPart.findFirst({
-      where: {
-        paymentId,
-        transactionId: paymentInfo.id.toString(),
+   await this.prisma.payment.create({
+    data: {
+      cartId: cart.id,
+      userId: cart.userId,
+      amount: paymentInfo.transaction_amount,
+      status: paymentInfo.status === 'approved' ? 'COMPLETED' : 'FAILED',
+      paymentParts: {
+        create: {
+          method: 'MERCADO_PAGO',
+          amount: paymentInfo.transaction_amount,
+          transactionId: paymentInfo.id.toString(),
+        },
       },
-    });
-
-    if (!alreadyExists) {
-      await this.prisma.$transaction([
-        this.prisma.payment.update({
-          where: { id: paymentId },
-          data: { status: 'COMPLETED' },
-        }),
-        this.prisma.cart.update({
-          where: { id: payment.cartId },
-          data: { status: 'COMPLETED' },
-        }),
-        this.prisma.paymentPart.create({
-          data: {
-            paymentId,
-            method: 'MERCADO_PAGO',
-            amount: paymentInfo.transaction_amount,
-            transactionId: paymentInfo.id.toString(),
-          },
-        }),
-      ]);
-    }
+    },
+  });
   }
 
   @Get('by-transaction/:mpPaymentId')
@@ -167,23 +133,21 @@ export class MercadoPagoController {
     return this.mpService.updatePaymentFromMP(mpId);
   }
 
-@Get('checkout/success')
-@HttpCode(302)
-redirectSuccess(@Res() res: Response) {
-  res.redirect('http://localhost:3000/checkout/success?${query}');
-}
+  @Get('checkout/success')
+  @HttpCode(302)
+  redirectSuccess(@Res() res: Response) {
+    res.redirect('http://localhost:3000/checkout/success?${query}');
+  }
 
-@Get('checkout/failure')
-@HttpCode(302)
-redirectFailure(@Res() res: Response) {
-  res.redirect('http://localhost:3000/checkout/failure?${query}');
-}
+  @Get('checkout/failure')
+  @HttpCode(302)
+  redirectFailure(@Res() res: Response) {
+    res.redirect('http://localhost:3000/checkout/failure?${query}');
+  }
 
-@Get('checkout/pending')
-@HttpCode(302)
-redirectPending(@Res() res: Response) {
-  res.redirect('http://localhost:3000/checkout/pending?${query}');
-}
-
-
+  @Get('checkout/pending')
+  @HttpCode(302)
+  redirectPending(@Res() res: Response) {
+    res.redirect('http://localhost:3000/checkout/pending?${query}');
+  }
 }

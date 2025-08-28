@@ -23,8 +23,7 @@ export class MercadoPagoService {
       items: (CartProduct & { product: Product })[];
       coupon?: Coupon | null;
     },
-    user: User,
-    paymentId: number,
+    user: User,    
   ) {
     const items = cart.items.map((item) => ({
       id: item.product.id.toString(),
@@ -33,7 +32,6 @@ export class MercadoPagoService {
       unit_price: item.product.price,
       currency_id: 'ARS',
     }));
-
     const discount = cart.coupon?.amount || 0;
     if (discount > 0) {
       items.push({
@@ -44,7 +42,6 @@ export class MercadoPagoService {
         currency_id: 'ARS',
       });
     }
-
     const preference = await this.preferencesClient.create({
       body: {
         items,
@@ -58,10 +55,9 @@ export class MercadoPagoService {
         },
         auto_return: 'approved',
         notification_url: this.config.get<string>('MP_WEBHOOK_URL'),
-        external_reference: paymentId.toString(),
+        external_reference: cart.id.toString(),
       },
-    });
-    console.log('Preference creada:', preference.api_response);
+    });    
 
     return preference;
   }
